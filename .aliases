@@ -55,4 +55,6 @@ function rm mv () {
   fi
 }
 
+alias worktool='$HOME/Work/project/worktool.py'
+
 # vim: set filetype=bash:

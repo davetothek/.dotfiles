@@ -96,6 +96,6 @@ function docker () {
 }
 
 # alias worktool='$HOME/Work/project/worktool.py'
-alias ollama='docker exec -ti ollama ollama'
+# alias ollama='docker exec -ti ollama ollama'
 
 # vim: set filetype=bash:

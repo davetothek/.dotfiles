@@ -5,8 +5,8 @@ return {
     cmd  = { "Macpyver" },
     opts = {
       macpyver   = {
-        config      = os.getenv("WORKSPACE") .. "/env/config/macpyver/macpyver.yaml",
-        resources   = os.getenv("WORKSPACE") .. "/env/config/macpyver/fpga_resources.yaml",
+        config      = (os.getenv("WORKSPACE") or "/Project") .. "/env/config/macpyver/macpyver.yaml",
+        resources   = (os.getenv("WORKSPACE") or "/Project") .. "/env/config/macpyver/fpga_resources.yaml",
         output_root = "/tmp/macpyver.out/",
       },
       size       = 90,

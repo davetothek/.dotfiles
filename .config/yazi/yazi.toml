@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright David Kristiansen
 
-[manager]
+[mgr]
 sort_by = "natural"
 sort_dir_first = true

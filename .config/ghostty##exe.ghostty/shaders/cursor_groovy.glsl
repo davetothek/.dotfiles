@@ -72,14 +72,14 @@ vec2 getRectangleCenter(vec4 rectangle) {
 }
 
 const vec4 COLORS[8] = vec4[8](
+    vec4(0.984, 0.945, 0.780, 1.0), // gruvbox-fg
     vec4(1.0, 0.2, 0.2, 1.0), // red
     vec4(1.0, 0.5, 0.2, 1.0), // orange
     vec4(1.0, 1.0, 0.2, 1.0), // yellow
     vec4(0.2, 1.0, 0.2, 1.0), // green
     vec4(0.2, 1.0, 1.0, 1.0), // cyan
     vec4(0.2, 0.2, 1.0, 1.0), // blue
-    vec4(1.0, 0.2, 1.0, 1.0),  // magenta
-    vec4(0.984, 0.945, 0.780, 1.0) // gruvbox-fg
+    vec4(1.0, 0.2, 1.0, 1.0)  // magenta
 );
 const float DURATION = .5;
 const float OPACITY = .2;

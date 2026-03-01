@@ -12,6 +12,7 @@ unsetopt null_glob
 
 
 source <(uv run --project="${WORKSPACE}" worktool generate-completion zsh 2>/dev/null) || true
+source <(uv run --project="${WORKSPACE}" worktool generate-completion zsh 2>/dev/null) || true
 
 # vim: set ft=sh ts=2 sw=2:
 

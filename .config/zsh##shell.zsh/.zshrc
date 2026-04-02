@@ -11,8 +11,16 @@ unsetopt null_glob
 
 
 
-source <(uv run --project="${WORKSPACE}" worktool generate-completion zsh 2>/dev/null) || true
-source <(uv run --project="${WORKSPACE}" worktool generate-completion zsh 2>/dev/null) || true
+# Cache uv-generated completions (regenerate by deleting the cache files)
+_uv_comp_dir="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/zsh}"
+for _uv_tool in worktool; do
+  _uv_cache="$_uv_comp_dir/${_uv_tool}-completion.zsh"
+  if [[ ! -r "$_uv_cache" && -n "$WORKSPACE" ]]; then
+    uv run --project="${WORKSPACE}" "$_uv_tool" generate-completion zsh >"$_uv_cache" 2>/dev/null || continue
+  fi
+  [[ -r "$_uv_cache" ]] && source "$_uv_cache"
+done
+unset _uv_comp_dir _uv_tool _uv_cache
 
 # vim: set ft=sh ts=2 sw=2:
 

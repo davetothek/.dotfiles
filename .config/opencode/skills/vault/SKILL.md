@@ -28,10 +28,17 @@ The vault uses the Johnny Decimal system:
 
 Categories are directories (e.g., `14 Concepts/`). Notes are markdown files named `<JD#> <Title>.md`.
 
+## MCP tools available
+
+Two Obsidian MCP servers are configured and should be preferred over raw file tools:
+
+- **`obsidian_*`** (mcpvault) — `read_note`, `write_note`, `patch_note`, `search_notes`, `list_directory`, `manage_tags`, `update_frontmatter`, `get_vault_stats`, etc. Use these for all vault read/write operations.
+- **`obsidian-tasks`** — `list_all_tasks`, `query_tasks`. Use for TODO/task management in `32 Tasks/todo.md`. Supports Obsidian Tasks syntax: `- [ ]` checkboxes, due dates, priorities, tags.
+
 ## Reading notes
 
-- Use Glob to find notes: `~/.local/share/vault/**/*.md`
-- Use Grep to search content across the vault
+- Prefer `obsidian_read_note` and `obsidian_search_notes` MCP tools over raw Glob/Grep
+- Use Glob/Grep as fallback: `~/.local/share/vault/**/*.md`
 - Read `index.md` or `Vault Map.md` for a full directory listing
 - Read `14 Concepts/14.00 Knowledge Base Hub.md` for the concept index
 

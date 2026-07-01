@@ -17,6 +17,7 @@
         }
     },
     "customCSSLocation": "/home/user/.config/teams-for-linux/gruvbox-dark-hard.css",
+    "notificationMethod": "electron",
     "mqtt": {
         "enabled": true,
         "brokerUrl": "mqtt://localhost:1883",

@@ -123,7 +123,7 @@ Then alphabetically:
 - keymaps.lua — Loads `core.keymaps` after all plugins are configured.
 
 ### lua/core/
-- autocmds.lua — Global autocommands.
+- autocmds.lua — Global autocommands. Includes the Godot external-editor socket: in a cwd with `project.godot`, the first instance listens on `<project>/.godot/nvim.sock` (`VimEnter`/`DirChanged`).
 - keymaps.lua — Global keymaps (non-LSP). Includes the session picker (`<leader>s`), system-clipboard paste (`<leader>P`), and the start screen (`<leader>h`). Loaded via `after/plugin/keymaps.lua`.
 - options.lua — Vim options.
 - winbar.lua — Winbar configuration.
@@ -135,6 +135,7 @@ Then alphabetically:
 ### lsp/ (top-level, Neovim 0.11+ native LSP config)
 Server-specific overrides (one file per server):
 - bashls.lua, clangd.lua, copilot.lua, jsonls.lua, lua_ls.lua, ruff.lua, rust_analyzer.lua, tinymist.lua, ty.lua, yamlls.lua
+- gdscript.lua — GDScript, served by the running Godot editor over TCP port 6005. Not a mason package (listed in `M.non_mason`).
 - basedpyright.lua — Python refactoring only (typeCheckingMode=off, diagnostics disabled; ruff+ty handle linting/types).
 
 ### lua/utils/

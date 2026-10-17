@@ -20,8 +20,8 @@ vim.g.on_type_formatting_enabled = false
 -- Servers provided outside mason (project virtualenvs, system installs).
 -- They are still enabled from lsp/<name>.lua, but mason has no package for
 -- them, so they must be excluded from ensure_installed. macpyver-lsp ships in
--- the MacPyver project venv.
-M.non_mason = { macpyver = true }
+-- the MacPyver project venv. gdscript runs inside the Godot editor.
+M.non_mason = { macpyver = true, gdscript = true }
 
 --- Server names derived from lsp/*.lua.
 ---@return string[]

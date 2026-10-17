@@ -46,6 +46,9 @@ require('utils.lazy').add({
       'json',
       'yaml',
       'groovy',
+      'gdscript',
+      'gdshader',
+      'godot_resource',
     })
 
     -- Textobjects: select

@@ -227,10 +227,42 @@ vim.api.nvim_create_autocmd('VimEnter', {
 
       -- Open neo-tree (avoiding 'reveal' since we are in a starter buffer)
       vim.cmd('Neotree show')
-      
+
       -- Focus back to the main window (mini.starter) if Neotree stole focus
       -- 'show' usually doesn't steal focus, but just in case:
       vim.cmd('wincmd p')
     end
   end,
+})
+
+-- Godot external editor: when the cwd is a Godot project, listen on
+-- <project>/.godot/nvim.sock. The Godot editor sends files to that socket with
+-- `nvim --server`, so a double-click on a script opens it in this instance.
+-- .godot/ is the editor cache that Godot projects never commit. Only the first
+-- instance in a project gets the socket. A socket file that accepts no
+-- connection is left over from a crash, and is replaced.
+local function godot_listen()
+  local root = vim.fs.root(vim.fn.getcwd(), 'project.godot')
+  if not root then
+    return
+  end
+  local sock = root .. '/.godot/nvim.sock'
+  if vim.tbl_contains(vim.fn.serverlist(), sock) then
+    return
+  end
+  if vim.uv.fs_stat(sock) then
+    local ok, chan = pcall(vim.fn.sockconnect, 'pipe', sock)
+    if ok and chan > 0 then
+      vim.fn.chanclose(chan)
+      return
+    end
+    os.remove(sock)
+  end
+  vim.fn.mkdir(root .. '/.godot', 'p')
+  pcall(vim.fn.serverstart, sock)
+end
+
+vim.api.nvim_create_autocmd({ 'VimEnter', 'DirChanged' }, {
+  group = vim.api.nvim_create_augroup('godot_listen', { clear = true }),
+  callback = godot_listen,
 })

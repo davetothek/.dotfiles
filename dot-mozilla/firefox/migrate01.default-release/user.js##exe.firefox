@@ -1,0 +1,3 @@
+// Web Speech synthesis starts speech-dispatcher through socket activation. The
+// daemon then holds a silent playback stream open, which inhibits idle.
+user_pref("media.webspeech.synth.enabled", false);

@@ -20,6 +20,8 @@
 --
 --   -- choose a load tier (omit all triggers + `lazy` => vim.schedule, "later"):
 --   lazy  false            load eagerly, now, during plugin/ sourcing
+--   lazy  true             no automatic trigger: load only through the returned
+--                          handle's load() (e.g. from another spec's config)
 --   event string|list      load once on these autocmd events (e.g. 'InsertEnter')
 --   ft    string|list|table FileType trigger. Table form: { pattern=, cond=fn(ev) }.
 --                          On load the helper re-fires FileType so the plugin
@@ -175,7 +177,7 @@ function M.add(spec)
     return
   end
 
-  local has_trigger = spec.keys or spec.ft or spec.event or has_cmd
+  local has_trigger = spec.lazy == true or spec.keys or spec.ft or spec.event or has_cmd
 
   -- keys: stub now (with desc), invoke the action on first press.
   for _, k in ipairs(listify(spec.keys)) do

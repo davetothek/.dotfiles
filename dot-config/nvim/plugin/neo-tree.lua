@@ -16,13 +16,23 @@ local function on_real_file()
   return vim.bo[buf].buftype == '' and name ~= '' and vim.fn.filereadable(name) == 1
 end
 
+-- lsp-file-operations subscribes to neo-tree events, so it must load after
+-- neo-tree, never as a neo-tree dep. It has no trigger of its own:
+-- neo-tree's config loads it.
+local lfo = require('utils.lazy').add({
+  src = 'https://github.com/antosha417/nvim-lsp-file-operations',
+  deps = { 'https://github.com/nvim-lua/plenary.nvim' },
+  lazy = true,
+  main = 'lsp-file-operations',
+  opts = {},
+})
+
 -- On demand: the neo-tree UI.
 require('utils.lazy').add({
   src = 'https://github.com/nvim-neo-tree/neo-tree.nvim',
   deps = {
     'https://github.com/nvim-lua/plenary.nvim',
     'https://github.com/MunifTanjim/nui.nvim',
-    'https://github.com/antosha417/nvim-lsp-file-operations',
     'https://github.com/s1n7ax/nvim-window-picker',
     'https://github.com/mrbjarksen/neo-tree-diagnostics.nvim',
   },
@@ -128,9 +138,7 @@ require('utils.lazy').add({
     vim.api.nvim_create_autocmd('ColorScheme', { callback = set_winbar_hl })
 
     -- Hook file operations now that neo-tree is loaded.
-    pcall(function()
-      require('lsp-file-operations').setup()
-    end)
+    lfo.load()
   end,
   keys = {
     -- Toggle the explorer sidebar.

@@ -35,6 +35,7 @@ All plugins load through one declarative helper, **`lua/utils/lazy.lua`**. A plu
 - `src` / `deps` — plugin source(s); `deps` load before `src` (string URLs or `{ src=, version=, branch= }` tables).
 - **Load tier** (pick one; omit all triggers *and* `lazy` ⇒ `vim.schedule`, "later"):
   - `lazy = false` — eager, during `plugin/` sourcing.
+  - `lazy = true` — no automatic trigger; loads only through the `load()` handle that `add()` returns (e.g. lsp-file-operations, loaded from neo-tree's `config`).
   - `event` — autocmd event(s), e.g. `'InsertEnter'`.
   - `ft` — FileType; table form `{ pattern=, cond=fn(ev) }` adds a per-buffer predicate. On load the helper re-fires FileType so the plugin attaches to the already-open buffer.
   - `cmd` — stub user-command(s) that load then re-run with the original args.
@@ -50,7 +51,7 @@ Combine triggers in one spec to share a single load guard (e.g. obsidian loads o
 | Tier | Trigger | Plugins |
 |------|---------|---------|
 | **Eager** (`lazy=false`) | during sourcing | 00-gruvbox, 01-mini, 02-treesitter, which-key |
-| **Later** (`vim.schedule`) | next tick | 03-fzf-lua, blink-cmp, dial, gitsigns (git.lua), nvim-mcp, neo-tree lsp-file-operations capabilities, herdr-splits |
+| **Later** (`vim.schedule`) | next tick | 03-fzf-lua, blink-cmp, dial, gitsigns (git.lua), nvim-mcp, herdr-splits |
 | **event** | autocmd | blink-pairs (`InsertEnter`), tabout (`InsertEnter`), mason (`BufReadPre`/`FileType`), hlslens (`CmdlineEnter`) |
 | **ft** | FileType | typst (`typst`), vimtex (`tex`), render-markdown (`markdown`), obsidian (`markdown` in vault) |
 | **cmd** | user command | sshfs (`:SSHConnect`/`:SSHConfig`) |
@@ -59,7 +60,7 @@ Combine triggers in one spec to share a single load guard (e.g. obsidian loads o
 
 **Split-loaded plugins:**
 - `git.lua` — gitsigns + fugitive on the *later* tier; neogit/diffview/lazygit on `<leader>g*` keys (two `add()` calls).
-- `neo-tree.lua` — lsp-file-operations capability advertisement on the *later* tier (must precede LSP attach); the neo-tree UI on `<leader>e*` keys.
+- `neo-tree.lua` — the neo-tree UI on `<leader>e*` keys; lsp-file-operations as a separate `lazy = true` spec that neo-tree's `config` loads after neo-tree (the plugin hooks neo-tree events, so it must not be a neo-tree dep). The LSP capabilities are advertised statically by `lua/core/lsp/init.lua`.
 - `obsidian.lua` — one spec, dual trigger: `ft` markdown-in-vault **or** `<leader>n*` keys.
 - `hlslens.lua` — one spec, dual trigger: `event` first `CmdlineEnter` **or** the search-motion keys.
 
@@ -108,13 +109,14 @@ Then alphabetically:
 - nvim-mcp.lua — MCP server for AI assistant integration with Neovim (vim.schedule).
 - noice.lua_ — noice.nvim UI replacement (disabled, replaced by built-in ui2 in init.lua).
 - obsidian.lua — Obsidian note-taking (keymap: `<leader>n*` + FileType markdown in vault).
-- overseer.lua — Task runner and job management (keymap: `<leader>r*`).
+- overseer.lua — Task runner and job management (keymap: `<leader>r*`; frecency picker and rerun-last via `lua/utils/overseer.lua`).
 - render-markdown.lua — Markdown rendering (FileType: markdown).
 - sshfs.lua — Remote file editing (cmd: `:SSHConnect`/`:SSHConfig`; loads the full `SSH*` command set on first use).
 - tabout.lua — tabout.nvim; jump out of a treesitter pair (event: `InsertEnter`). It sets an empty `tabkey`/`backwards_tabkey`: blink.cmp owns insert-mode `<Tab>`/`<S-Tab>`, and the last step of that chain in `plugin/blink-cmp.lua` calls `tabout()`/`taboutBack()`. `act_as_tab`/`act_as_shift_tab` insert a `<Tab>` or dedent when there is no pair to jump over.
 - tmux.lua — Tmux navigation integration (vim.schedule, guarded by `$TMUX`). Owns the `<C-h/j/k/l>` pane-navigation maps; outside tmux it maps them to plain `<C-w>` window navigation instead. Bails out entirely under `$HERDR_ENV`, where herdr-splits.lua owns those chords (the two multiplexers are mutually exclusive, never nested).
 - typst.lua — Typst language support (FileType: typst).
 - undotree.lua — Visual undo history, built-in Neovim 0.12+ (keymap: `<leader>u`).
+- vim-fetch.lua — Open `file:line:col` paths from the command line and `:edit` (eager).
 - vimtex.lua — LaTeX support (FileType: tex).
 - which-key.lua — Which-key group definitions (eager).
 - worktree.lua — Git worktree management; self-contained module, `setup()` runs eagerly (keymap: `<leader>w*`).
@@ -123,7 +125,7 @@ Then alphabetically:
 - keymaps.lua — Loads `core.keymaps` after all plugins are configured.
 
 ### lua/core/
-- autocmds.lua — Global autocommands. Includes the Godot external-editor socket: in a cwd with `project.godot`, the first instance listens on `<project>/.godot/nvim.sock` (`VimEnter`/`DirChanged`).
+- autocmds.lua — Global autocommands. Includes the Godot external-editor socket: in a cwd with `project.godot`, the first instance listens on `<project>/.godot/nvim.sock` (`VimEnter`/`DirChanged`). Also includes `follow_editable_links`: a buffer under `*/build/__editable__*` (the symlink tree of a strict editable install) is renamed to its real source file when it enters a window, and keeps the cursor. It renames instead of running `:edit`, because Neovim treats a link and its target as one buffer.
 - keymaps.lua — Global keymaps (non-LSP). Includes the session picker (`<leader>s`), system-clipboard paste (`<leader>P`), and the start screen (`<leader>h`). Loaded via `after/plugin/keymaps.lua`.
 - options.lua — Vim options.
 - winbar.lua — Winbar configuration.
@@ -137,11 +139,14 @@ Server-specific overrides (one file per server):
 - bashls.lua, clangd.lua, copilot.lua, jsonls.lua, lua_ls.lua, ruff.lua, rust_analyzer.lua, tinymist.lua, ty.lua, yamlls.lua
 - gdscript.lua — GDScript, served by the running Godot editor over TCP port 6005. Not a mason package (listed in `M.non_mason`).
 - basedpyright.lua — Python refactoring only (typeCheckingMode=off, diagnostics disabled; ruff+ty handle linting/types).
+- basedpyright.lua and ty.lua — `before_init` passes the project venv from `utils.venv` (`python.pythonPath` and `ty.configuration.environment.python`). Neither server reads `$VIRTUAL_ENV`, and mise puts its own Python first on PATH.
 
 ### lua/utils/
 - lazy.lua — Declarative lazy-loading helper over `vim.pack`. Single entry point `require('utils.lazy').add(spec)`; see Lazy Loading Strategy. Every `plugin/*.lua` routes through it (except the `undotree`/`worktree` exceptions noted there).
+- venv.lua — `find(start)`: the nearest venv at or above a directory (`.venv.devcontainer` before `.venv` in a container, the same order as `zshrc.d/40-venv.zsh`), else `$VIRTUAL_ENV`. Pure module, used by `lsp/basedpyright.lua` and `lsp/ty.lua`.
 - picker.lua — Library of fzf-lua picker functions (files, grep, LSP, zoxide, sessions). Session pickers show `display_name  /decoded/path` format. Pure module, no setup side-effects.
 - worktree.lua — Git worktree utilities (setup called from `plugin/worktree.lua`).
+- overseer.lua — Overseer helpers for `plugin/overseer.lua`: `run()` is the `<leader>rr` template picker, sorted by frecency per working directory; `rerun_last()` (`<leader>rl`) restarts the newest task of the session, or runs the last-used template when the session has no task. Run counts and times are kept in `stdpath('state')/overseer-frecency.json`; entries unused for 90 days are pruned.
 - bitbucket/ — Bitbucket Data Center review client (setup called from `plugin/bitbucket.lua`): `config.lua` (endpoint, project, repo and token resolution out of `git config`, plus `is_bitbucket()` detection), `api.lua` (async curl over REST API 1.0, paging, error text), `pr.lua` (pull request resolution, diff line classification, comment transport), `anchor.lua` (buffer position to comment anchor; diffview windows are exact, plain buffers are refused on drift unless forced), `ui.lua` (composer and thread reader in a float, split or vsplit — both markdown buffers, so render-markdown attaches; inline threads as extmarks), `init.lua` (commands and keymaps).
 
 ### lua/plugins/ (legacy, mostly removed)

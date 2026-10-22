@@ -203,6 +203,52 @@ vim.api.nvim_create_autocmd('LspAttach', {
 -- and prepended venv/bin to PATH on every DirChanged without dedup, stacking
 -- duplicate PATH entries for the whole nvim process. Removed intentionally.
 
+-- A strict editable install (setuptools editable_mode = "strict") builds
+-- build/__editable__*/ as a tree of symlinks to the package source, and
+-- go-to-definition lands in that tree. Rename such a buffer to the real file,
+-- so that git, ruff and the language servers see the source path. Only buffers
+-- shown in a window change; a buffer loaded in the background stays as it is.
+--
+-- `:edit <real path>` does not work here. Neovim identifies a buffer by the
+-- file (device and inode), and a link and its target are the same file, so
+-- `:edit` reloads the link buffer under the link name. That fires BufWinEnter
+-- again, and the autocmd loops.
+vim.api.nvim_create_autocmd('BufWinEnter', {
+  group = vim.api.nvim_create_augroup('follow_editable_links', { clear = true }),
+  pattern = '*/build/__editable__*',
+  callback = function(args)
+    -- Go-to-definition sets the cursor after the buffer enters the window.
+    vim.schedule(function()
+      local buf = args.buf
+      if not vim.api.nvim_buf_is_valid(buf) or vim.bo[buf].modified then
+        return
+      end
+      local link = vim.api.nvim_buf_get_name(buf)
+      local real = vim.uv.fs_realpath(link)
+      local win = vim.fn.bufwinid(buf)
+      if win == -1 or not real or real == link then
+        return
+      end
+      if not pcall(vim.api.nvim_buf_set_name, buf, real) then
+        return
+      end
+      -- The rename leaves an unlisted buffer with the link name. Remove it.
+      local old = vim.fn.bufnr(link)
+      if old ~= -1 and old ~= buf then
+        pcall(vim.api.nvim_buf_delete, old, { force = true })
+      end
+      -- After the rename the buffer counts as not edited, and `:write` fails
+      -- with E13. Read the file again under the real name. Keep the cursor,
+      -- because the restore_cursor autocmd moves it on BufReadPost.
+      local pos = vim.api.nvim_win_get_cursor(win)
+      vim.api.nvim_win_call(win, function()
+        vim.cmd('silent keepalt keepjumps edit')
+      end)
+      pcall(vim.api.nvim_win_set_cursor, win, pos)
+    end)
+  end,
+})
+
 -- Hijack directory opening to show mini.starter and neo-tree instead of netrw
 vim.api.nvim_create_autocmd('VimEnter', {
   group = vim.api.nvim_create_augroup('dir_hijack', { clear = true }),

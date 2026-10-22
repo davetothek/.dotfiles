@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Keep ish-serve filling the index of a tree, where no init system runs one.
+#
+# `ish-serve` refreshes the tree from the start, then on the interval or
+# when a client asks, and answers no query. Every client reads the index
+# itself and leaves the refreshing to the server while its status file
+# is fresh. The server decides for itself whether one already runs: a
+# second one exits at once, and one that finds the status of a dead
+# server takes its place. This script therefore only starts one,
+# detached, and leaves the rest to it. Run it from a shell rc or a
+# post-start hook.
+#
+# Usage: ish-ensure [TREE]   (the working directory by default)
+set -euo pipefail
+
+root="${1:-$PWD}"
+if [[ ! -d "$root" ]]; then
+  echo "ish-ensure: $root is not a directory" >&2
+  exit 1
+fi
+root="$(cd "$root" && pwd -P)"
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/ish"
+mkdir -p "$state_dir"
+log="$state_dir/$(basename "$root").log"
+
+setsid nohup ish-serve "$root" >>"$log" 2>&1 < /dev/null &

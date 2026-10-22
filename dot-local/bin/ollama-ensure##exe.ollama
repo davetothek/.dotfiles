@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Keep one Ollama server resident where no init system runs one.
+#
+# A devcontainer has no systemd, so nothing starts `ollama serve` and
+# nothing restarts it. This script is idempotent: it asks the server for
+# its tag list, and starts one only when nothing answers. Run it from a
+# shell rc or a post-start hook. It returns 0 when a server answers, 1
+# when one could not be started in time.
+#
+# The server is detached with setsid, so it survives the shell that
+# started it. Its log goes to $XDG_STATE_HOME/ollama/serve.log.
+set -euo pipefail
+
+host="${OLLAMA_HOST:-127.0.0.1:11434}"
+# A bare host:port has no scheme. curl needs one.
+url="${host}"
+[[ "$url" == http* ]] || url="http://${url}"
+
+answers() {
+  curl -fsS -m 2 "${url}/api/tags" >/dev/null 2>&1
+}
+
+if answers; then
+  exit 0
+fi
+
+# Only a loopback host can be started from here. A remote OLLAMA_HOST is
+# somebody else's daemon.
+case "$host" in
+  *localhost*|*127.0.0.1*|*\[::1\]*|*0.0.0.0*) ;;
+  *) echo "ollama-ensure: no server at ${url}, and it is not local" >&2; exit 1 ;;
+esac
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/ollama"
+mkdir -p "$state_dir"
+
+setsid nohup ollama serve >>"$state_dir/serve.log" 2>&1 < /dev/null &
+
+# Give the server a moment to bind before anything asks it a question.
+for _ in $(seq 1 20); do
+  answers && exit 0
+  sleep 0.25
+done
+
+echo "ollama-ensure: started ollama serve, but ${url} does not answer yet" >&2
+exit 1

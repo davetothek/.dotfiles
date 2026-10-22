@@ -1,0 +1,17 @@
+[Unit]
+Description=Inhibit idle while audio plays or records
+Documentation=https://github.com/ErikReider/SwayAudioIdleInhibit
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=simple
+# The Godot editor keeps a silent playback stream open for as long as it runs.
+# --ignore-sink-inputs is a local patch on the local/ignore-sink-inputs branch.
+ExecStart=%h/.local/bin/sway-audio-idle-inhibit --ignore-sink-inputs "Godot Engine Editor"
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=sway-session.target

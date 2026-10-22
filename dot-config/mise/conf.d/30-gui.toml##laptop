@@ -14,3 +14,5 @@
 "cargo:https://github.com/zelane/snib" = "rev:c1a6473751932c1507c5cca9001d50b2318c01ed"
 "aqua:google-antigravity/antigravity-cli" = "latest"
 "pipx:platformio" = "latest"  # embedded dev — needs USB devices
+
+"godot" = "latest"

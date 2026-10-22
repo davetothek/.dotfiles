@@ -1,18 +1,14 @@
 {
   // ─────────────────────────────────────────────────────────────────────────
-  //  Waybar — Sway · gruvbox dark hard · "islands"
+  //  Waybar — Sway · gruvbox dark hard · solid bar
   // ─────────────────────────────────────────────────────────────────────────
   "layer": "top",
   "position": "top",
   "height": 30,
   "spacing": 7,
-  "margin-top": 7,
-  "margin-left": 7,
-  "margin-right": 7,
   "fixed-center": true,
   "reload_style_on_change": true,
 
-  // Each top-level entry below renders as its own rounded "island" (see CSS).
   "modules-left": [
     "custom/power",
     "group/left"
@@ -24,7 +20,7 @@
     "group/right"
   ],
 
-  // ── Island groups ─────────────────────────────────────────────────────────
+  // ── Module groups ─────────────────────────────────────────────────────────
   "group/left": {
     "orientation": "horizontal",
     "modules": [

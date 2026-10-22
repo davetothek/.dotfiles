@@ -3,7 +3,7 @@ default_border pixel 1
 default_floating_border none
 hide_edge_borders none
 
-# Keep gaps even for a lone window so the inset frame matches the floating bar.
+# Keep gaps even for a lone window, so it has the same inset as a tiled layout.
 smart_gaps off
 gaps inner $default_gaps_inner
 gaps outer $default_gaps_outer

@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
 
-pkill -x swayidle 2>/dev/null || true
+# Stop only the swayidle that runs the lock. Other swayidle instances (worktime) keep running.
+pkill -f '^/usr/bin/swayidle .*lock\.sh' 2>/dev/null || true
 
 XDG_BIN_HOME="${XDG_BIN_HOME:-"$HOME/.local/bin"}"
 LOCK="${XDG_BIN_HOME}/lock.sh -- -f"

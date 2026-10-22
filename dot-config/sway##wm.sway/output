@@ -1,6 +1,6 @@
 # Wallpaper / background. Generated gruvbox-blue moonlit ridges (wallpaper.png).
 # output * bg ~/.config/sway/wallpaper.png fill
-output * bg ~/Pictures/wallpapers/Bonsai-Plant.png fill
+output * bg /opt/sway/share/backgrounds/sway/Sway_Wallpaper_Blue_1920x1080.png fill
 
 # Per-output geometry is managed by kanshi (see startup_applications).
 

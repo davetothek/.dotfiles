@@ -7,21 +7,21 @@ require('utils.lazy').add({
     require('overseer').setup({})
   end,
   keys = {
-    { '<leader>rr', '<cmd>OverseerRun<cr>', desc = 'Overseer: Run task' },
+    {
+      '<leader>rr',
+      function()
+        require('utils.overseer').run()
+      end,
+      desc = 'Overseer: Run task (frecency)',
+    },
     { '<leader>rt', '<cmd>OverseerToggle<cr>', desc = 'Overseer: Toggle task list' },
     { '<leader>ra', '<cmd>OverseerTaskAction<cr>', desc = 'Overseer: Task action' },
     {
       '<leader>rl',
       function()
-        local overseer = require('overseer')
-        local tasks = overseer.list_tasks({ recent_first = true })
-        if #tasks > 0 then
-          overseer.run_action(tasks[1], 'restart')
-        else
-          vim.notify('No overseer tasks found', vim.log.levels.WARN)
-        end
+        require('utils.overseer').rerun_last()
       end,
-      desc = 'Overseer: Restart last task',
+      desc = 'Overseer: Rerun last task',
     },
   },
 })

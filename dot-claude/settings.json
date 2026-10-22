@@ -19,7 +19,7 @@
       "~/.local/bin"
     ]
   },
-  "model": "opus[1m]",
+  "model": "fable",
   "hooks": {
     "PreToolUse": [
       {
@@ -104,16 +104,21 @@
     "lua-lsp@claude-plugins-official": true,
     "skill-creator@claude-plugins-official": true,
     "clangd-lsp@claude-plugins-official": true,
-    "bitbucket@internal": true,
-    "writing@internal": true,
-    "git@internal": true,
-    "spec@internal": true,
-    "code@internal": true
+    "bitbucket-pr@fw-mods": true,
+    "jira-sprint@fw-mods": true
+  },
+  "extraKnownMarketplaces": {
+    "fw-mods": {
+      "source": {
+        "source": "directory",
+        "path": "/home/fw/.local/share/claude-mods"
+      }
+    }
   },
   "effortLevel": "high",
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "low"
     }
   },
   "theme": "auto",

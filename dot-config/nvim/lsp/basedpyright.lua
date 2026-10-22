@@ -8,6 +8,18 @@
 -- severity overrides, which miss general/lint rules that survive
 -- typeCheckingMode = "off" (reportUnusedFunction, reportMissingTypeArgument, …).
 
+-- Excludes for this machine only, one glob per line. The file is outside the
+-- dotfiles, so the folder names of work projects stay out of this public repo.
+local function local_excludes()
+  local ok, lines = pcall(vim.fn.readfile, vim.fn.stdpath('data') .. '/basedpyright-exclude')
+  if not ok then
+    return {}
+  end
+  return vim.tbl_filter(function(line)
+    return line:match('%S') and not line:match('^%s*#')
+  end, lines)
+end
+
 return {
   single_file_support = true,
   -- basedpyright takes its import search paths from python.pythonPath. Without
@@ -21,6 +33,8 @@ return {
         { pythonPath = venv .. '/bin/python' }
       )
     end
+    local analysis = config.settings.basedpyright.analysis
+    analysis.exclude = vim.list_extend(vim.deepcopy(analysis.exclude), local_excludes())
   end,
   settings = {
     basedpyright = {
@@ -32,8 +46,9 @@ return {
         -- `exclude` stops the workspace walk only. Imports into these trees
         -- still resolve, so go-to-definition reaches them. A custom list
         -- replaces the pyright defaults, so the first three entries keep them.
-        -- The rest are heavy project trees and the bazel symlinks into the
-        -- output base, which hold hundreds of thousands of files.
+        -- The bazel entries skip the symlinks into the output base, which hold
+        -- hundreds of thousands of files. before_init adds the heavy project
+        -- trees from local_excludes().
         exclude = {
           '**/node_modules',
           '**/__pycache__',

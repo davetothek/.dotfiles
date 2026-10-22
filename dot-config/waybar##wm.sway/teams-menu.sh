@@ -9,34 +9,63 @@
 #  teams-for-linux is a systemd *user* service (teams-for-linux.service) and
 #  takes commands over the local mosquitto broker (teams/command). Its window
 #  replaces the tray icon, so instead of a scratchpad it lives "docked" (tiled,
-#  ~left-half) on workspace $DOCK_WS; toggling flips it between that dock and a
-#  floating window on whatever workspace you're currently looking at.
+#  the left 76%, beside the 1Password/Cisco column) on workspace $DOCK_WS;
+#  dock-layout.sh builds that layout at startup. Toggling flips Teams between
+#  that dock and a floating window on whatever workspace you're looking at.
+#
+#  While Teams floats, a placeholder terminal (app_id=term.teams-placeholder)
+#  holds its tiled slot in the dock, so the dock layout keeps its shape until
+#  Teams swaps back in.
 #
 #  Roles in one file:
-#    toggle    left-click (waybar on-click) / $mod+t → float-here ⇄ dock on W10
-#    (no arg)  right-click (waybar on-click-right) → open the floating menu
-#    --menu    running inside that terminal → show fzf, run the choice
+#    toggle         left-click (waybar on-click) / $mod+t → float-here ⇄ dock on W10
+#    (no arg)       right-click (waybar on-click-right) → open the floating menu
+#    --menu         running inside that terminal → show fzf, run the choice
+#    --placeholder  running inside the dock stand-in terminal → message + sleep
 # ─────────────────────────────────────────────────────────────────────────────
 
 BROKER="${TEAMS_MQTT_BROKER:-localhost}"
 PORT="${TEAMS_MQTT_PORT:-1883}"
 APP_ID="${TEAMS_APP_ID:-teams-for-linux}"
 MENU_ID="term.teams-menu"
+PLACEHOLDER_ID="term.teams-placeholder"
 DOCK_WS="${TEAMS_DOCK_WS:-10}"
+
+teams_con_id() {
+  swaymsg -t get_tree | jq -r --arg a "$APP_ID" \
+    '[ .. | objects | select(.app_id? == $a) | .id ] | .[0]'
+}
+
+placeholder_exists() {
+  swaymsg -t get_tree | jq -e --arg p "$PLACEHOLDER_ID" \
+    'any(..; .app_id? == $p)' >/dev/null
+}
 
 mute()    { mosquitto_pub -h "$BROKER" -p "$PORT" -t teams/command \
               -m '{"action":"toggle-mute"}' -q 1; }
 # dock: tile Teams onto workspace $DOCK_WS. A container moved to a workspace lands
 #       on the right, so shuffle it left until it reaches the workspace's left edge,
-#       then give it ~half the width. Alone it's already leftmost and a lone tiled
+#       then give it 76% of the width. Alone it's already leftmost and a lone tiled
 #       window ignores the resize → it just fills the workspace (which is fine).
 dock() {
+  # A placeholder is holding Teams' old slot: tile Teams, swap it into the
+  # slot (geometry comes along with the swap), close the placeholder, done.
+  # If the swap fails the placeholder still dies and the classic path runs.
+  if placeholder_exists; then
+    tid=$(teams_con_id)
+    swaymsg "[app_id=\"$APP_ID\"] floating disable" 2>/dev/null
+    if swaymsg "[app_id=\"$PLACEHOLDER_ID\"] swap container with con_id $tid" 2>/dev/null; then
+      swaymsg "[app_id=\"$PLACEHOLDER_ID\"] kill" 2>/dev/null
+      return
+    fi
+    swaymsg "[app_id=\"$PLACEHOLDER_ID\"] kill" 2>/dev/null
+  fi
   swaymsg "[app_id=\"$APP_ID\"] floating disable, \
            move container to workspace number $DOCK_WS" 2>/dev/null
   # A moved container lands on the right, and ws10's windows sit inside a
   # full-width column — so nudge Teams left until it's the workspace's first
   # top-level tile (each 'move left' pops it one step out/leftward). Alone it
-  # becomes the sole tile and the 50% resize is a no-op → it fills the screen.
+  # becomes the sole tile and the 76% resize is a no-op → it fills the screen.
   guard=0
   while [ "$guard" -lt 12 ]; do
     first=$(swaymsg -t get_tree | jq -r --arg a "$APP_ID" '
@@ -47,12 +76,35 @@ dock() {
     swaymsg "[app_id=\"$APP_ID\"] move left" >/dev/null 2>&1
     guard=$((guard + 1))
   done
-  swaymsg "[app_id=\"$APP_ID\"] resize set width 66 ppt" 2>/dev/null
+  swaymsg "[app_id=\"$APP_ID\"] resize set width 76 ppt" 2>/dev/null
 }
 # floaty: pull Teams onto the current workspace as a centered floating window.
-floaty()  { swaymsg "[app_id=\"$APP_ID\"] move container to workspace current, \
-              floating enable, resize set 60 ppt 70 ppt, move position center, \
-              focus"; }
+#         When Teams leaves a tiled slot, a placeholder terminal takes that
+#         exact slot via swap, so the dock layout keeps its shape.
+floaty() {
+  swap=""
+  if ! is_floating && ! placeholder_exists; then
+    tid=$(teams_con_id)
+    swaymsg "exec --no-startup-id ghostty --class=$PLACEHOLDER_ID \
+             -e $HOME/.config/waybar/teams-menu.sh --placeholder" >/dev/null
+    guard=0
+    while [ "$guard" -lt 20 ] && ! placeholder_exists; do
+      sleep 0.1
+      guard=$((guard + 1))
+    done
+    # The new terminal opens on the focused workspace. The swap puts it into
+    # the Teams slot and puts Teams into the slot of the terminal. If ghostty
+    # does not open, Teams floats without a placeholder.
+    placeholder_exists && \
+      swap="[app_id=\"$PLACEHOLDER_ID\"] swap container with con_id $tid; "
+  fi
+  # Float Teams before the move, so that Teams never tiles on the focused
+  # workspace. One swaymsg call commits the swap and the float as one
+  # transaction, so sway draws no frame with Teams tiled in the swapped slot.
+  swaymsg "${swap}[app_id=\"$APP_ID\"] floating enable, \
+           move container to workspace current, \
+           resize set 60 ppt 70 ppt, move position center, focus"
+}
 hide()    { dock; }   # menu "Hide window" now = send it back to the W$DOCK_WS dock
 restart() { systemctl --user restart teams-for-linux.service; }
 quit()    { systemctl --user stop    teams-for-linux.service; }
@@ -107,6 +159,12 @@ if [ "$1" = "--menu" ]; then
     *"Quit Teams"*)    quit ;;
   esac
   exit 0
+fi
+
+# ── inner role: the dock stand-in, holding Teams' slot while it floats ────────
+if [ "$1" = "--placeholder" ]; then
+  printf '\n\n   󰊻  Teams is floating\n\n   Super+T docks it back into this slot\n'
+  exec sleep infinity
 fi
 
 # ── outer role: open the centered floating terminal (positioned by the rule) ──

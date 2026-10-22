@@ -11,8 +11,8 @@ for_window [class="SpeedCrunch" window_type="normal"] move scratchpad
 for_window [class="Kuro"] move scratchpad
 bindsym $mod+m [class="Kuro"] scratchpad show
 
-# 1Password
-for_window [app_id="1Password"] move scratchpad
+# 1Password: docked on workspace 10 (dock-layout.sh), not in the scratchpad.
+# The toggle floats it on the focused workspace and docks it back.
 bindsym $mod+o exec $XDG_BIN_HOME/1password.sh
 
 # Quake-style terminal — dedicated instance so the rule matches at map time

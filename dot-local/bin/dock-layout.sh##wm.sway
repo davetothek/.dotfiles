@@ -1,0 +1,55 @@
+#!/bin/bash
+
+# Workspace 10 dock: Teams on the left (76% of the width), and a column on
+# the right with 1Password (44% of the height) above Cisco Secure Client.
+# Sway runs this once at startup. Teams is a systemd user service
+# (teams-for-linux.service), so this script only waits for its window. It
+# starts 1Password and Cisco Secure Client when their windows are missing.
+#
+# The windows open in any order and on any workspace, so a move to the
+# workspace cannot set the order. The script floats all three onto the
+# workspace, then tiles them one by one with marks:
+#   Teams      → the first tile on the workspace
+#   1Password  → after Teams, then split vertically to start the column
+#   Cisco      → after 1Password, inside the column
+# teams-menu.sh and 1password.sh dock Teams and 1Password back into the
+# same slots.
+DOCK_WS="${TEAMS_DOCK_WS:-10}"
+TEAMS='[app_id="teams-for-linux"]'
+OP='[app_id="com.onepassword.OnePassword"]'
+VPN='[app_id="com.cisco.secureclient.gui"]'
+
+window_exists() {
+  swaymsg -t get_tree | jq -e --arg a "$1" 'any(..; .app_id? == $a)' >/dev/null
+}
+
+window_exists com.onepassword.OnePassword ||
+  swaymsg "exec --no-startup-id 1password" >/dev/null
+window_exists com.cisco.secureclient.gui ||
+  swaymsg "exec --no-startup-id /opt/cisco/secureclient/bin/vpnui" >/dev/null
+
+# Teams can take a minute to show its window. After the timeout, the script
+# arranges the windows that are there.
+for _ in {1..240}; do
+  window_exists teams-for-linux &&
+    window_exists com.onepassword.OnePassword &&
+    window_exists com.cisco.secureclient.gui && break
+  sleep 0.5
+done
+
+for w in "$TEAMS" "$OP" "$VPN"; do
+  swaymsg "$w floating enable, move container to workspace number $DOCK_WS" >/dev/null 2>&1
+done
+
+swaymsg "$TEAMS floating disable, mark --add _dock_teams" >/dev/null 2>&1
+swaymsg "$OP floating disable" >/dev/null 2>&1
+swaymsg "$OP move container to mark _dock_teams" >/dev/null 2>&1
+swaymsg "$OP splitv, mark --add _dock_op" >/dev/null 2>&1
+swaymsg "$VPN floating disable" >/dev/null 2>&1
+swaymsg "$VPN move container to mark _dock_op" >/dev/null 2>&1
+swaymsg "unmark _dock_teams; unmark _dock_op" >/dev/null 2>&1
+
+swaymsg "$TEAMS resize set width 76 ppt" >/dev/null 2>&1
+swaymsg "$OP resize set height 44 ppt" >/dev/null 2>&1
+
+# vim.filetype=bash:

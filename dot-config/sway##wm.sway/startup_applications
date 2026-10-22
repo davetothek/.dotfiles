@@ -17,4 +17,8 @@ exec_always systemctl --user start sway-session.target
 exec gsettings set org.gnome.desktop.interface color-scheme prefer-dark
 exec xdg-settings set default-web-browser firefox.desktop
 
+# Workspace 10 dock: Teams, 1Password, and Cisco Secure Client. Startup only,
+# because the script rebuilds the layout and a reload must keep it as it is.
+exec $XDG_BIN_HOME/dock-layout.sh
+
 # vim: filetype=i3config

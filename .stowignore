@@ -3,6 +3,7 @@
 bootstrap
 .pre-commit-config.yaml
 .secrets.baseline
+/hooks
 
 # GitHub repo config
 .github

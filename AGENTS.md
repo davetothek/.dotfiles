@@ -22,7 +22,7 @@ them all into `~`.
 
 - `.stowignore` — glob patterns for files that live here but must **not** be
   symlinked (project scaffolding: `bootstrap`, `AGENTS.md`, `.github/`, `.gitignore`,
-  `.pre-commit-config.yaml`, `.secrets.baseline`, and this repo's own `.claude/`).
+  `.pre-commit-config.yaml`, `.secrets.baseline`, `hooks/`, and this repo's own `.claude/`).
 
 ## Conditional files (`##` annotations)
 

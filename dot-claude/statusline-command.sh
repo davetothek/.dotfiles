@@ -2,69 +2,75 @@
 # Claude Code status line.
 #
 # Shows, in order: the model display name, the basename of the session's
-# working directory, the git repo identity and state for that directory
-# (toplevel basename, branch or DETACHED@<sha>), and a dirty indicator
-# (+staged ~unstaged/untracked) when the tree is not clean.
+# working directory, the context window use, and the 5-hour and 7-day plan
+# usage with the time to the next reset. A usage window whose reset time is
+# past shows "reset ✓", because the limit is free again.
 #
-# Never `cd` - the user's zsh chpwd hook errors on `cd`. Always use `git -C`
-# so the report matches the session's cwd, not the shell's cwd.
+# When a window resets, the script sends one alert for that reset. Inside
+# tmux, it writes an OSC 777 notification to the pane tty, wrapped for tmux
+# passthrough (allow-passthrough on). The sequence goes through ssh and the
+# devcontainer to the local terminal, and Ghostty shows it as a desktop popup.
+# Outside tmux, it uses notify-send. A stamp file per window holds the reset
+# time that it alerted for, so a refresh does not repeat the alert.
+#
+# The script does not call git. A git status takes index.lock and collides
+# with git add and git commit in the session.
 
 input=$(cat)
 
-if command -v jq >/dev/null 2>&1; then
-  model=$(printf '%s' "$input" | jq -r '.model.display_name // empty')
-  cwd=$(printf '%s' "$input" | jq -r '.workspace.current_dir // .cwd // empty')
-else
-  extract_field() {
-    printf '%s' "$input" |
-      grep -o "\"$1\"[[:space:]]*:[[:space:]]*\"[^\"]*\"" |
-      head -n 1 |
-      sed -E 's/.*:[[:space:]]*"([^"]*)"/\1/'
-  }
-  model=$(extract_field display_name)
-  cwd=$(extract_field current_dir)
-  [ -z "$cwd" ] && cwd=$(extract_field cwd)
-fi
+command -v jq >/dev/null 2>&1 || { printf 'Claude (install jq for the status line)'; exit 0; }
+
+j() { printf '%s' "$input" | jq -r "$1 // empty" 2>/dev/null; }
+
+model=$(j '.model.display_name')
+cwd=$(j '.workspace.current_dir // .cwd')
+ctx=$(j '.context_window.used_percentage')
 
 [ -z "$model" ] && model="Claude"
 [ -z "$cwd" ] && cwd="$PWD"
 
-dir_base=$(basename -- "$cwd")
+out="$model | $(basename -- "$cwd")"
 
-out="$model | $dir_base"
+[ -n "$ctx" ] && out="$out | ctx $(printf '%.0f' "$ctx")%"
 
-toplevel=$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null)
+now=$(date +%s)
+stamp_dir="${XDG_CACHE_HOME:-$HOME/.cache}/claude-statusline"
 
-if [ -n "$toplevel" ]; then
-  repo_base=$(basename -- "$toplevel")
-
-  branch=$(git -C "$cwd" symbolic-ref --short -q HEAD 2>/dev/null)
-  if [ -z "$branch" ]; then
-    sha=$(git -C "$cwd" rev-parse --short HEAD 2>/dev/null)
-    branch="DETACHED@${sha:-unknown}"
+# Sends the reset alert for one window once per reset time.
+alert_reset() {
+  local label=$1 resets=$2 stamp="$stamp_dir/$1"
+  [ "$(cat "$stamp" 2>/dev/null)" = "$resets" ] && return
+  mkdir -p "$stamp_dir" && printf '%s' "$resets" >"$stamp"
+  local msg="The $label usage limit has reset."
+  local tty
+  if [ -n "$TMUX" ] && tty=$(tmux display -p -t "${TMUX_PANE:-}" '#{pane_tty}' 2>/dev/null) && [ -w "$tty" ]; then
+    printf '\ePtmux;\e\e]777;notify;Claude Code;%s\a\e\\' "$msg" >"$tty"
+  else
+    notify-send -t 10000 "Claude Code" "$msg" 2>/dev/null
   fi
+}
 
-  out="$out | $repo_base:$branch"
-
-  staged=0
-  unstaged=0
-  while IFS= read -r line; do
-    [ -z "$line" ] && continue
-    x=${line:0:1}
-    y=${line:1:1}
-    if [ "$x" != " " ] && [ "$x" != "?" ]; then
-      staged=$((staged + 1))
+# Prints " | <label> <used>% ↻<time to reset>" for one rate-limit window.
+window() {
+  local label=$1 key=$2 used resets left
+  used=$(j ".rate_limits.$key.used_percentage")
+  resets=$(j ".rate_limits.$key.resets_at")
+  [ -z "$used" ] && return
+  if [ -n "$resets" ]; then
+    left=$((${resets%.*} - now))
+    if [ "$left" -le 0 ]; then
+      printf ' | %s reset ✓' "$label"
+      alert_reset "$label" "${resets%.*}" >/dev/null 2>&1 </dev/null &
+    elif [ "$left" -ge 86400 ]; then
+      printf ' | %s %.0f%% ↻%dd%dh' "$label" "$used" $((left / 86400)) $((left % 86400 / 3600))
+    else
+      printf ' | %s %.0f%% ↻%dh%02dm' "$label" "$used" $((left / 3600)) $((left % 3600 / 60))
     fi
-    if [ "$y" != " " ] || [ "$x" = "?" ]; then
-      unstaged=$((unstaged + 1))
-    fi
-  done <<EOF
-$(git -C "$cwd" status --porcelain 2>/dev/null)
-EOF
-
-  if [ "$staged" -gt 0 ] || [ "$unstaged" -gt 0 ]; then
-    out="$out +$staged ~$unstaged"
+  else
+    printf ' | %s %.0f%%' "$label" "$used"
   fi
-fi
+}
+
+out="$out$(window 5h five_hour)$(window 7d seven_day)"
 
 printf '%s' "$out"

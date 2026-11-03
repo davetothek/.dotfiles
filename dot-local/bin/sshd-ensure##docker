@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Keep a user sshd running in a container, where no init system and no
+# root run one.
+#
+# The sshd runs as the current user, so it accepts only that user, with a
+# key from ~/.ssh/authorized_keys. It listens on the loopback address
+# only. A client reaches it through the machine that runs the container,
+# for example with `ProxyJump`, which requires host networking.
+#
+# Without PAM, sshd reads no locale file, so the config sets LANG from the
+# shell that starts it. A client without a UTF-8 locale makes tmux draw
+# every wide character as an underscore.
+#
+# The host key and the PID file stay in the state directory. If the PID
+# file names a live sshd, the script exits. Run it from a shell rc or a
+# post-start hook.
+#
+# Usage: sshd-ensure [PORT]   (2222 by default)
+set -euo pipefail
+
+port="${1:-2222}"
+sshd_bin="$(command -v sshd || echo /usr/sbin/sshd)"
+if [[ ! -x "$sshd_bin" ]]; then
+  echo "sshd-ensure: sshd is not installed" >&2
+  exit 1
+fi
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/sshd"
+mkdir -p "$state_dir"
+chmod 700 "$state_dir"
+pid_file="$state_dir/sshd.pid"
+
+if [[ -f "$pid_file" ]] && kill -0 "$(cat "$pid_file")" 2>/dev/null; then
+  exit 0
+fi
+
+host_key="$state_dir/ssh_host_ed25519_key"
+if [[ ! -f "$host_key" ]]; then
+  ssh-keygen -q -t ed25519 -N '' -f "$host_key"
+fi
+
+config="$state_dir/sshd_config"
+cat >"$config" <<EOF
+Port $port
+ListenAddress 127.0.0.1
+HostKey $host_key
+PidFile $pid_file
+AuthorizedKeysFile .ssh/authorized_keys
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM no
+AllowUsers $(id -un)
+AllowAgentForwarding no
+X11Forwarding no
+PrintMotd no
+SetEnv LANG=${LANG:-C.UTF-8}
+EOF
+
+"$sshd_bin" -f "$config" -E "$state_dir/sshd.log"

@@ -111,6 +111,7 @@ Then alphabetically:
 - obsidian.lua — Obsidian note-taking (keymap: `<leader>n*` + FileType markdown in vault).
 - overseer.lua — Task runner and job management (keymap: `<leader>r*`; frecency picker and rerun-last via `lua/utils/overseer.lua`).
 - render-markdown.lua — Markdown rendering (FileType: markdown).
+- snacks.lua — snacks.nvim, image module only (eager: snacks starts the module on the first `BufReadPre`, so a `ft` trigger misses the first buffer). Renders images and ```` ```mermaid ```` fences inline through the kitty graphics protocol; needs `mmdc` and `magick` from `mise/conf.d/10-dev.toml`. In a container (`/.dockerenv`) it sets `SNACKS_SSH=1`, so snacks sends the image data and not a file path that Ghostty on the host cannot open.
 - sshfs.lua — Remote file editing (cmd: `:SSHConnect`/`:SSHConfig`; loads the full `SSH*` command set on first use).
 - tabout.lua — tabout.nvim; jump out of a treesitter pair (event: `InsertEnter`). It sets an empty `tabkey`/`backwards_tabkey`: blink.cmp owns insert-mode `<Tab>`/`<S-Tab>`, and the last step of that chain in `plugin/blink-cmp.lua` calls `tabout()`/`taboutBack()`. `act_as_tab`/`act_as_shift_tab` insert a `<Tab>` or dedent when there is no pair to jump over.
 - tmux.lua — Tmux navigation integration (vim.schedule, guarded by `$TMUX`). Owns the `<C-h/j/k/l>` pane-navigation maps; outside tmux it maps them to plain `<C-w>` window navigation instead. Bails out entirely under `$HERDR_ENV`, where herdr-splits.lua owns those chords (the two multiplexers are mutually exclusive, never nested).

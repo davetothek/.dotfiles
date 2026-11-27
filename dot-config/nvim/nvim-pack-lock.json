@@ -69,10 +69,6 @@
       "rev": "af96e08c32bd6219e098d0d3c654196e35cb3f8f",
       "src": "https://github.com/kokusenz/deltaview.nvim"
     },
-    "diagram.nvim": {
-      "rev": "54d71d6ae72afa236eedb2a918a35d7414ba39f6",
-      "src": "https://github.com/3rd/diagram.nvim"
-    },
     "dial.nvim": {
       "rev": "f2634758455cfa52a8acea6f142dcd6271a1bf57",
       "src": "https://github.com/monaqa/dial.nvim"
@@ -120,10 +116,6 @@
     "hex.nvim": {
       "rev": "4992bced282c4cd9d3ac7a7522a1baabbfe62a2a",
       "src": "https://github.com/RaafatTurki/hex.nvim"
-    },
-    "image.nvim": {
-      "rev": "365e2ace0f619164ae6fd2f6f1d2807775dd6849",
-      "src": "https://github.com/3rd/image.nvim"
     },
     "img-clip.nvim": {
       "rev": "99848daf801789dbebe2192b475eb887d375002c",
@@ -308,6 +300,10 @@
     "sidekick.nvim": {
       "rev": "1766d2d4e34613cfa32c805f4e3a0566e99de387",
       "src": "https://github.com/folke/sidekick.nvim"
+    },
+    "snacks.nvim": {
+      "rev": "882c996cf28183f4d63640de0b4c02ec886d01f2",
+      "src": "https://github.com/folke/snacks.nvim"
     },
     "sshfs.nvim": {
       "rev": "817036e6f8c91d838685c569e0e3590ed5fb5472",

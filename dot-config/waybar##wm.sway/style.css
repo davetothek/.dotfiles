@@ -212,6 +212,7 @@ window#waybar {
 #idle_inhibitor  { color: @fg_dim; padding: 0 5px; }
 #idle_inhibitor.activated { color: @fg; }
 #custom-mako     { color: @fg_dim; padding: 0 5px; }
+#custom-idle-apps { color: @yellow; padding: 0 5px; }
 #custom-mako.on  { color: @fg; }
 #temperature     { color: @fg; }
 #disk            { color: @fg; }

@@ -1,0 +1,12 @@
+[Unit]
+Description=Record window focus times for the waybar idle-apps module
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.config/waybar/idle-apps.sh watch
+Restart=on-failure
+
+[Install]
+WantedBy=sway-session.target

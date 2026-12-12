@@ -50,6 +50,7 @@
       "cpu",
       "memory",
       "battery",
+      "custom/idle-apps",
       "custom/mako",
       "tray"
     ]
@@ -248,6 +249,15 @@
     "signal": 9,
     "exec": "$HOME/.config/waybar/mako-dnd.sh",
     "on-click": "$HOME/.config/waybar/mako-dnd.sh toggle && pkill -RTMIN+9 waybar"
+  },
+
+  // Apps that you have not focused for 4 hours. Report only: hover for the
+  // list, close the apps yourself. Hidden when no app is idle.
+  "custom/idle-apps": {
+    "format": " {} ",
+    "return-type": "json",
+    "interval": 300,
+    "exec": "$HOME/.config/waybar/idle-apps.sh"
   },
 
   // ── Idle inhibitor ────────────────────────────────────────────────────────

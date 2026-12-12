@@ -1,0 +1,32 @@
+#!/bin/bash
+
+# Toggle an app in the sway scratchpad. Starts the app on first use, then
+# shows or hides it. The for_window rules in ~/.config/sway/scratchpad move
+# the app to the scratchpad when it maps, so it never enters the tiling layout.
+#
+# Usage: scratch-toggle <app_id> <command> [args...]
+APP_ID="$1"
+shift
+
+window_exists() {
+  swaymsg -t get_tree | jq -e --arg a "$APP_ID" 'any(..; .app_id? == $a)' >/dev/null
+}
+
+if ! window_exists; then
+  swaymsg "exec --no-startup-id $*"
+  # Electron and Chromium apps can take several seconds to map a window.
+  for _ in {1..200}; do
+    window_exists && break
+    sleep 0.05
+  done
+fi
+
+swaymsg "[app_id=\"^${APP_ID}\$\"] scratchpad show"
+
+# Size the window to the output it shows on: 90 ppt is relative to that
+# output, and the laptop panel and the external monitor differ in size.
+if swaymsg -t get_tree | jq -e --arg a "$APP_ID" 'any(..; .app_id? == $a and .visible == true)' >/dev/null; then
+  swaymsg "[app_id=\"^${APP_ID}\$\"] resize set 90 ppt 90 ppt, move position center"
+fi
+
+# vim: filetype=bash

@@ -34,4 +34,11 @@ bindsym $mod+bracketleft [instance="crx__hijngppadlmpfgmhgphggfinhcbebdem"] scra
 for_window [instance="crx__cadlkienfkclaiaibeoongdcgmdikeeg"] move scratchpad
 bindsym $mod+bracketright exec $XDG_BIN_HOME/llm.sh
 
+
+# VSCode floats in the scratchpad at 90% of the output. A floating window
+# keeps its size when a tiled border moves, so a drag does not wait for it
+# to redraw. scratch-toggle starts the app on first use.
+for_window [app_id="^com\.microsoft\.VSCode$"] floating enable, resize set 90 ppt 90 ppt, move position center, move scratchpad
+bindsym $mod+x exec $XDG_BIN_HOME/scratch-toggle com.microsoft.VSCode code
+
 # vim: filetype=i3config

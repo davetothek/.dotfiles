@@ -28,6 +28,9 @@ gtk-titlebar            = false
 confirm-close-surface   = false
 app-notifications       = no-clipboard-copy
 resize-overlay          = never
+# Limit the scrollback per surface: on a width change Ghostty rewraps all of it.
+# tmux keeps its own history on remote hosts.
+scrollback-limit        = 2000000
 # alpha-blending          = "srgb"
 
 working-directory = home

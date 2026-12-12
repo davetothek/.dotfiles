@@ -251,8 +251,9 @@
     "on-click": "$HOME/.config/waybar/mako-dnd.sh toggle && pkill -RTMIN+9 waybar"
   },
 
-  // Apps that you have not focused for 4 hours. Report only: hover for the
-  // list, close the apps yourself. Hidden when no app is idle.
+  // Apps with no focus for 4 hours, and idle background processes of 300 MB
+  // or more. Report only: hover for the list, close them yourself. Hidden
+  // when nothing is idle.
   "custom/idle-apps": {
     "format": " {} ",
     "return-type": "json",

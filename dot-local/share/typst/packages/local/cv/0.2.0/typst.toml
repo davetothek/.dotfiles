@@ -1,0 +1,6 @@
+[package]
+name = "cv"
+version = "0.2.0"
+entrypoint = "cv.typ"
+authors = ["David"]
+description = "Reusable CV template with sidebar, header, and color-cycling sections"

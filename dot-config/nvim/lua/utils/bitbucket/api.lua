@@ -31,6 +31,13 @@ local function encode_path(path)
   return table.concat(segments, '/')
 end
 
+--- One option of a curl config file. A quoted value ends at a quote or at the
+--- end of the line, so both are escaped, and so is the backslash.
+local function curl_option(name, value)
+  local escapes = { ['\\'] = '\\\\', ['"'] = '\\"', ['\n'] = '\\n', ['\r'] = '\\r' }
+  return ('%s = "%s"\n'):format(name, (value:gsub('[\\"\n\r]', escapes)))
+end
+
 --- Read the message out of a Bitbucket error payload.
 local function error_message(status, decoded, raw)
   if type(decoded) == 'table' and type(decoded.errors) == 'table' and decoded.errors[1] then
@@ -77,20 +84,22 @@ function M.request(method, path, opts, cb)
     '-X',
     method,
     '-H',
-    'Authorization: ' .. auth,
-    '-H',
     'Accept: application/json',
+    '-K',
+    '-',
   }
 
-  local body
+  -- Other users can read the arguments of a process, so the credentials go
+  -- through a config on stdin. The body shares it, because there is one stdin.
+  local stdin = curl_option('header', 'Authorization: ' .. auth)
   if opts.body then
-    body = vim.json.encode(opts.body)
-    vim.list_extend(args, { '-H', 'Content-Type: application/json', '--data-binary', '@-' })
+    vim.list_extend(args, { '-H', 'Content-Type: application/json' })
+    stdin = stdin .. curl_option('data-raw', vim.json.encode(opts.body))
   end
   vim.list_extend(args, config.opts.curl_args)
   args[#args + 1] = url
 
-  vim.system(args, { text = true, stdin = body }, function(res)
+  vim.system(args, { text = true, stdin = stdin }, function(res)
     vim.schedule(function()
       -- curl prints the -w status line even when the connection fails, so only
       -- the exit code tells a failure apart.

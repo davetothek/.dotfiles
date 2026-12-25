@@ -20,7 +20,8 @@ local function fail(err)
   notify(err, vim.log.levels.ERROR)
 end
 
--- Marks for every file of the pull request. One fetch feeds every buffer.
+-- Marks for every file of the pull request. One fetch feeds every buffer. The
+-- paths are relative to one checkout, so M.refresh starts a new table per root.
 local auto = { state = 'idle', index = {} }
 
 --- Repository-relative path of a file buffer, or nil for anything else.
@@ -66,13 +67,21 @@ local function auto_load()
     return vim.notify('bitbucket marks off: ' .. auth_err, vim.log.levels.DEBUG)
   end
   auto.state = 'loading'
+  local run = auto
 
   pr_module.resolve(function(pr, err)
+    -- The checkout changed during the request.
+    if auto ~= run then
+      return
+    end
     if not pr then
       auto.state = 'off'
       return vim.notify('bitbucket marks off: ' .. err, vim.log.levels.DEBUG)
     end
     pr_module.all_comments(pr, function(threads, comments_err)
+      if auto ~= run then
+        return
+      end
       if not threads then
         auto.state = 'off'
         return vim.notify('bitbucket marks off: ' .. comments_err, vim.log.levels.DEBUG)
@@ -717,6 +726,10 @@ end
 
 --- Match the command and the keymaps to the checkout of the current directory.
 function M.refresh()
+  local root = config.root()
+  if auto.root ~= root then
+    auto = { state = 'idle', index = {}, root = root }
+  end
   if config.is_bitbucket() then
     M.activate()
   else

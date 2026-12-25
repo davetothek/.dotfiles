@@ -49,13 +49,15 @@ local function normalize_path(path)
 end
 
 local function get_branches()
-  local output = vim.fn.systemlist("git branch -a --format='%(refname:short)'")
+  -- A remote HEAD is a symbolic ref, and its short name is the bare remote name.
+  local output =
+    vim.fn.systemlist("git branch -a --format='%(if)%(symref)%(then)%(else)%(refname:short)%(end)'")
   if vim.v.shell_error ~= 0 then
     return nil
   end
   local branches, seen = {}, {}
   for _, b in ipairs(output) do
-    if not b:match('HEAD') and not seen[b] then
+    if b ~= '' and not b:match('HEAD') and not seen[b] then
       branches[#branches + 1], seen[b] = b, true
     end
   end
@@ -141,6 +143,21 @@ local function switch_to_worktree(path)
         end)
       end
     end
+  end
+
+  -- The delete below is forced, so a buffer that did not save stops the switch.
+  local unsaved = {}
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].modified and vim.bo[buf].buftype == '' then
+      local name = vim.api.nvim_buf_get_name(buf)
+      if name ~= '' then
+        unsaved[#unsaved + 1] = name
+      end
+    end
+  end
+  if #unsaved > 0 then
+    notify('Not switched, cannot save:\n' .. table.concat(unsaved, '\n'), vim.log.levels.ERROR)
+    return false
   end
 
   vim.cmd('cd ' .. vim.fn.fnameescape(path))
@@ -252,17 +269,13 @@ function M.switch()
                 if not path then
                   return notify('Failed to determine worktree base', vim.log.levels.ERROR)
                 end
-                local target = item.branch
-                vim.fn.system(
-                  'git rev-parse --verify ' .. vim.fn.shellescape(target) .. ' 2>/dev/null'
-                )
-                if vim.v.shell_error ~= 0 then
-                  target = 'origin/' .. item.branch
-                end
+                -- git makes a tracking branch for a plain name that exists only
+                -- on a remote. The list strips origin/, so origin wins when more
+                -- than one remote has the name.
                 create_and_switch(
-                  ('git worktree add %s %s'):format(
+                  ('git -c checkout.defaultRemote=origin worktree add %s %s'):format(
                     vim.fn.shellescape(path),
-                    vim.fn.shellescape(target)
+                    vim.fn.shellescape(item.branch)
                   ),
                   path,
                   'Created and switched: '

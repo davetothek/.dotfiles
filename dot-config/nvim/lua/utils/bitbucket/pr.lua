@@ -103,12 +103,15 @@ function M.resolve(cb, opts)
     return cb(nil, 'not a git checkout')
   end
 
+  -- The current directory can change before the answer arrives.
+  local checkout = root()
   M.list(branch, function(prs, err)
     if err then
       return cb(nil, err)
     end
     if #prs == 1 then
-      return cb(M.set_active(prs[1]), nil)
+      active[checkout] = prs[1]
+      return cb(prs[1], nil)
     end
     if #prs == 0 then
       return cb(nil, ('no open pull request for %s: pick one with :Bitbucket pr'):format(branch))

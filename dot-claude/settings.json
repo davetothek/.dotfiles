@@ -19,7 +19,7 @@
       "~/.local/bin"
     ]
   },
-  "model": "claude-fable-5-2",
+  "model": "opus",
   "hooks": {
     "PreToolUse": [
       {
@@ -98,14 +98,15 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "bash \"$HOME/.claude/statusline-command.sh\""
+    "command": "bash ~/.claude/statusline-command.sh"
   },
   "enabledPlugins": {
     "lua-lsp@claude-plugins-official": true,
     "skill-creator@claude-plugins-official": true,
     "clangd-lsp@claude-plugins-official": true,
     "bitbucket-pr@fw-mods": true,
-    "jira-sprint@fw-mods": true
+    "jira-sprint@fw-mods": true,
+    "pyright-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "fw-mods": {
@@ -118,7 +119,7 @@
   "effortLevel": "high",
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "low",
+      "effortLevel": "high",
       "autoCompactWindow": "auto"
     },
     "claude-fable-5-2": {
@@ -131,7 +132,8 @@
       "autoCompactWindow": 1000000
     },
     "claude-fable-5-1": {
-      "autoCompactWindow": 1000000
+      "autoCompactWindow": 1000000,
+      "effortLevel": "high"
     },
     "claude-sonnet-5": {
       "autoCompactWindow": 1000000
@@ -147,10 +149,16 @@
     },
     "claude-opus-4-7": {
       "autoCompactWindow": 1000000
+    },
+    "claude-opus-5-6": {
+      "effortLevel": "high"
     }
   },
   "theme": "auto",
   "editorMode": "vim",
+  "vimInsertModeRemaps": {
+    "jk": "<Esc>"
+  },
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
   "autoMode": {

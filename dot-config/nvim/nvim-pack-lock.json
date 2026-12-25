@@ -297,6 +297,10 @@
       "rev": "496a9db8afade4e21334133af92fabff15f7cf4e",
       "src": "https://github.com/BurntSushi/ripgrep"
     },
+    "scope.nvim": {
+      "rev": "01cc3d5bb794e6d7afbb1b02a7e941ddf736d9ea",
+      "src": "https://github.com/tiagovla/scope.nvim"
+    },
     "sidekick.nvim": {
       "rev": "1766d2d4e34613cfa32c805f4e3a0566e99de387",
       "src": "https://github.com/folke/sidekick.nvim"
@@ -308,6 +312,10 @@
     "sshfs.nvim": {
       "rev": "817036e6f8c91d838685c569e0e3590ed5fb5472",
       "src": "https://github.com/uhs-robert/sshfs.nvim"
+    },
+    "tabby.nvim": {
+      "rev": "3c130e1fcb598ce39a9c292847e32d7c3987cf11",
+      "src": "https://github.com/nanozuki/tabby.nvim"
     },
     "tabout.nvim": {
       "rev": "9a3499480a8e53dcaa665e2836f287e3b7764009",

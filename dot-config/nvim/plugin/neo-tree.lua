@@ -61,11 +61,27 @@ require('utils.lazy').add({
         mappings = {
           ['<C-v>'] = 'open_vsplit',
           ['gd'] = 'diffview_file',
+          ['T'] = 'tabnew_tcd',
         },
       },
 
       -- Custom commands available in all sources.
       commands = {
+        -- Open a new tab with its cwd (:tcd) at the node: a directory node
+        -- becomes the tab cwd, a file node opens with its directory as cwd.
+        tabnew_tcd = function(state)
+          local node = state.tree:get_node()
+          local path = node:get_id()
+          if not path or path == '' then return end
+          local dir = node.type == 'directory' and path or vim.fn.fnamemodify(path, ':h')
+          if node.type == 'directory' then
+            vim.cmd('tabnew')
+          else
+            vim.cmd('tabedit ' .. vim.fn.fnameescape(path))
+          end
+          vim.cmd('tcd ' .. vim.fn.fnameescape(dir))
+        end,
+
         diffview_file = function(state)
           local node = state.tree:get_node()
           local path = node:get_id()
@@ -96,6 +112,10 @@ require('utils.lazy').add({
 
       filesystem = {
         hijack_netrw_behavior = 'disabled',
+        -- The sidebar root follows the tab-local cwd (:tcd), and changing
+        -- the root in the sidebar sets the tab cwd.
+        bind_to_cwd = true,
+        cwd_target = { sidebar = 'tab', current = 'window' },
         use_libuv_file_watcher = true,
         follow_current_file = {
           enabled = false,

@@ -1,4 +1,4 @@
-# Wallpaper / background. Generated gruvbox-blue moonlit ridges (wallpaper.png).
+# Wallpaper / background.
 # output * bg ~/.config/sway/wallpaper.png fill
 output * bg /opt/sway/share/backgrounds/sway/Sway_Wallpaper_Blue_1920x1080.png fill
 

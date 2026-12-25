@@ -62,15 +62,6 @@ function M.ish(opts)
   require('utils.ish').search(opts)
 end
 
-function M.ish_lang(languages, opts)
-  require('utils.ish').search_lang(languages, opts)
-end
-
--- Semantic search over one kind: code, doc, test, or config.
-function M.ish_type(types, opts)
-  require('utils.ish').search_type(types, opts)
-end
-
 -- General search functions
 function M.files(opts)
   require('fzf-lua-enchanted-files').files(opts)
@@ -100,68 +91,12 @@ function M.marks(opts)
   require('fzf-lua').marks(opts)
 end
 
-function M.grep(opts)
-  require('fzf-lua').grep(opts)
-end
-
-function M.grep_last(opts)
-  require('fzf-lua').grep_last(opts)
-end
-
 function M.grep_cword(opts)
   require('fzf-lua').grep_cword(opts)
 end
 
-function M.grep_cWORD(opts)
-  require('fzf-lua').grep_cWORD(opts)
-end
-
 function M.grep_visual(opts)
   require('fzf-lua').grep_visual(opts)
-end
-
-function M.grep_project(opts)
-  require('fzf-lua').grep_project(opts)
-end
-
-function M.grep_curbuf(opts)
-  require('fzf-lua').grep_curbuf(opts)
-end
-
-function M.grep_quickfix(opts)
-  require('fzf-lua').grep_quickfix(opts)
-end
-
-function M.grep_loclist(opts)
-  require('fzf-lua').grep_loclist(opts)
-end
-
-function M.lgrep_curbuf(opts)
-  require('fzf-lua').lgrep_curbuf(opts)
-end
-
-function M.lgrep_quickfix(opts)
-  require('fzf-lua').lgrep_quickfix(opts)
-end
-
-function M.lgrep_loclist(opts)
-  require('fzf-lua').lgrep_loclist(opts)
-end
-
-function M.live_grep_resume(opts)
-  require('fzf-lua').live_grep_resume(opts)
-end
-
-function M.live_grep_glob(opts)
-  require('fzf-lua').live_grep_glob(opts)
-end
-
-function M.live_grep_native(opts)
-  require('fzf-lua').live_grep_native(opts)
-end
-
-function M.grep_string(opts)
-  require('fzf-lua').grep(opts)
 end
 
 function M.oldfiles(opts)

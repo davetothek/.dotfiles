@@ -25,6 +25,13 @@ else
   bindkey -M viins 'jj' vi-cmd-mode
 fi
 
+# Child programs (claude, nvim, ...) inherit the terminal cursor shape and
+# claude does not set its own. Reset it to a beam before each command, so a
+# command run from vicmd does not start with a block cursor.
+_user_cursor_beam() { echo -ne '\e[5 q' }
+autoload -Uz add-zsh-hook
+add-zsh-hook preexec _user_cursor_beam
+
 # --- widgets -------------------------------------------------------------------
 autoload -Uz edit-command-line
 zle -N edit-command-line

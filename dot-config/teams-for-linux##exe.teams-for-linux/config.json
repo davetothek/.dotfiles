@@ -1,15 +1,40 @@
 {
-    "appTitle": "mIcRoSoFtTiiMs",
-    "awayOnSystemIdle": true,
-    "spellCheckerLanguages": [
-        "en",
-        "nb"
-    ],
-    "closeAppOnCross": false,
-    "trayIconEnabled": false,
-    "watchConfigFile": true,
-    "defaultURLHandler": ".local/bin/teams-url-dispatch",
-    "disableGpu": false,
+    "app": {
+        "title": "mIcRoSoFtTiiMs"
+    },
+    "idleDetection": {
+        "setAwayOnIdle": true
+    },
+    "platform": {
+        "spellCheckerLanguages": [
+            "en",
+            "nb"
+        ]
+    },
+    "window": {
+        "closeOnCross": false
+    },
+    "tray": {
+        "enabled": false
+    },
+    "development": {
+        "watchConfigFile": true
+    },
+    "urlHandling": {
+        "defaultHandler": ".local/bin/teams-url-dispatch"
+    },
+    "performance": {
+        "disableGpu": false,
+        "electronCLIFlags": [
+            [
+                "enable-features",
+                "VaapiVideoEncoder,VaapiVideoDecodeLinuxGL,WebRTCPipeWireCapturer"
+            ],
+            "ignore-gpu-blocklist",
+            "enable-webrtc-hw-encoding",
+            "enable-webrtc-hw-decoding"
+        ]
+    },
     "screenSharingEnabled": true,
     "pipewireEnabled": true,
     "screenSharing": {
@@ -17,8 +42,12 @@
             "enabled": false
         }
     },
-    "customCSSLocation": ".config/teams-for-linux/gruvbox-dark-hard.css",
-    "notificationMethod": "electron",
+    "appearance": {
+        "cssLocation": ".config/teams-for-linux/gruvbox-dark-hard.css"
+    },
+    "notifications": {
+        "method": "electron"
+    },
     "mqtt": {
         "enabled": true,
         "brokerUrl": "mqtt://localhost:1883",
@@ -32,14 +61,5 @@
             "discoveryPrefix": "homeassistant",
             "deviceName": "Teams (mylaptop)"
         }
-    },
-    "electronCLIFlags": [
-        [
-            "enable-features",
-            "VaapiVideoEncoder,VaapiVideoDecodeLinuxGL,WebRTCPipeWireCapturer"
-        ],
-        "ignore-gpu-blocklist",
-        "enable-webrtc-hw-encoding",
-        "enable-webrtc-hw-decoding"
-    ]
+    }
 }

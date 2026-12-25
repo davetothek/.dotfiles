@@ -40,6 +40,8 @@ for_window {
 
     # Meetings / screen sharing
     [title="Microsoft Teams Notification"] floating enable
+    # Teams opens this window when you leave the meeting stage during a call.
+    [app_id="teams-for-linux" title="^Meeting compact view"] floating enable, sticky enable
     [title="teams.microsoft.com is sharing your screen."] floating enable, move to output eDP-1, move position 1200 1096
     # "<app> - Screen is being shared" indicator (e.g. teams-for-linux). Title-only
     # regex so it catches any app's variant; the main window won't match this suffix.

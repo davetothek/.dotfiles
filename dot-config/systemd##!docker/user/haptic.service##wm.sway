@@ -1,0 +1,12 @@
+[Unit]
+Description=Play a mouse haptic pulse when the sway workspace changes
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.config/waybar/haptic.py watch
+Restart=on-failure
+
+[Install]
+WantedBy=sway-session.target

@@ -17,7 +17,8 @@
     "clock"
   ],
   "modules-right": [
-    "group/right"
+    "group/right",
+    "cffi/haptic"
   ],
 
   // ── Module groups ─────────────────────────────────────────────────────────
@@ -55,6 +56,14 @@
       "custom/mako",
       "tray"
     ]
+  },
+
+  // ── Haptic feedback (MX Master 4 — a light pulse on hover, a sharp click) ──
+  //    Invisible module: haptic.c watches the pointer on all modules and runs
+  //    haptic.py, which sets the pulses. haptic-build.sh compiles the module.
+  //    The path is relative to $HOME, the directory where systemd starts waybar.
+  "cffi/haptic": {
+    "module_path": ".local/lib/waybar/haptic.so"
   },
 
   // ── Launcher / power ──────────────────────────────────────────────────────

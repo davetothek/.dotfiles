@@ -1,6 +1,19 @@
 -- SPDX-License-Identifier: MIT
 -- neotest: test runner (Python, GTest, MacPyver YAML). Keymap-triggered (<leader>t*).
 
+-- The folder names to skip on this machine, one per line. The file is outside
+-- the dotfiles, so the folder names of work projects stay out of this public repo.
+local function local_excludes()
+  local ok, lines = pcall(vim.fn.readfile, vim.fn.stdpath('data') .. '/neotest-exclude')
+  if not ok then
+    return {}
+  end
+  return vim.tbl_filter(function(line)
+    return line:match('%S') and not line:match('^%s*#')
+  end, lines)
+end
+local excludes = local_excludes()
+
 require('utils.lazy').add({
   src = 'https://github.com/nvim-neotest/neotest',
   deps = {
@@ -16,11 +29,13 @@ require('utils.lazy').add({
           if name:match('^%d%d%-%d%d%-%d%d_') then
             return false
           end
+          if vim.tbl_contains(excludes, name) then
+            return false
+          end
           return not ({
             ['.git'] = true,
             ['.venv'] = true,
             ['.venv.devcontainer'] = true,
-            ['artifacts'] = true,
             ['bazel-bin'] = true,
             ['bazel-out'] = true,
             ['bazel-testlogs'] = true,
@@ -55,8 +70,10 @@ require('utils.lazy').add({
             if p:find('/build/') then
               return false
             end
-            if p:find('/artifacts/') then
-              return false
+            for _, dir in ipairs(excludes) do
+              if p:find('/' .. dir .. '/', 1, true) then
+                return false
+              end
             end
             return p:match('/test_.*%.py$') or p:sub(-8) == '_test.py' or p:sub(-7) == 'test_.py'
           end,

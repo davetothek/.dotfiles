@@ -24,3 +24,8 @@ worktree_dir: .claude/worktrees
 # follows the last '/'. workmux converts that part to a lowercase slug, so branch
 # feature/ABC-1_do_x gives abc-1-do-x.
 worktree_naming: basename
+
+remotes:
+  devc:
+    host: devc
+    isolation: none

@@ -37,16 +37,8 @@ if [ -f 90-wluma-backlight.rules ]; then
 fi
 
 echo ""
-echo "=== Installing systemd user service (optional) ==="
-mkdir -p "${HOME}/.config/systemd/user"
-if [ -f wluma.service ]; then
-  cp wluma.service "${HOME}/.config/systemd/user/"
-  echo "  Service installed. Enable with: systemctl --user enable --now wluma"
-  echo "  (But the waybar toggle handles start/stop, so you may not need this.)"
-fi
-
-echo ""
 echo "✅ wluma installed to ~/.local/bin/wluma"
+echo "The dotfiles supply wluma.service. Run their ./bootstrap to link it."
 echo ""
 echo "Next steps:"
 echo "  1. Verify output names:  swaymsg -t get_outputs"

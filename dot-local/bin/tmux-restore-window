@@ -106,12 +106,15 @@ restore_window() {
         window_id=$(tmux new-window -n "$save_name" -c "$first_cwd" -P -F '#{window_id}')
     fi
 
-    # Swap to saved index if it differs
+    # Go to the saved index if it differs. swap-window needs a window at that
+    # index, so move-window handles a free index.
     if [[ -n "$saved_index" ]]; then
         local current_index
         current_index=$(tmux display-message -t "$window_id" -p '#{window_index}')
         if [[ "$current_index" != "$saved_index" ]]; then
-            tmux swap-window -s "$window_id" -t ":$saved_index"
+            tmux swap-window -s "$window_id" -t ":$saved_index" 2>/dev/null \
+                || tmux move-window -s "$window_id" -t ":$saved_index" \
+                || true
         fi
     fi
 

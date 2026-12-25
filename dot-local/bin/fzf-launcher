@@ -37,4 +37,7 @@ mkdir -p "$(dirname "$HIST_FILE")"
 touch "$HIST_FILE"
 
 # Run j4-dmenu-desktop with this script as its dmenu
-j4-dmenu-desktop --no-exec --dmenu="$(realpath "$0") --dmenu" | xargs -I{} swaymsg "exec {}"
+cmd=$(j4-dmenu-desktop --no-exec --dmenu="$(realpath "$0") --dmenu")
+if [[ -n "$cmd" ]]; then
+    swaymsg "exec $cmd"
+fi

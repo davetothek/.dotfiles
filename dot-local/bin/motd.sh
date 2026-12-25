@@ -128,7 +128,7 @@ get_weather() {
   # Background updater; prints no placeholder.
   (
     tmpfile="$(mktemp "$CACHE_HOME/weather.cache.XXXXXX")" || exit 0
-    curl -s -A curl "$WEATHER_URL" \
+    curl -fsS -m 10 -A curl "$WEATHER_URL" \
       | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' >"$tmpfile"
     if [ -s "$tmpfile" ]; then
       mv -f "$tmpfile" "$cache"

@@ -30,7 +30,8 @@ fi
 # the status in $found.
 check() {
   local hits
-  hits=$(grep -n -i -E -f <(printf '%s\n' "$patterns") || true)
+  # tr drops control characters, so a hit in a binary file prints safely.
+  hits=$(grep -a -n -i -E -f <(printf '%s\n' "$patterns") | tr -d '\000-\010\013-\037' || true)
   if [[ -n "$hits" ]]; then
     printf 'deny-list: private identifier in %s:\n%s\n' "$1" "$hits" >&2
     return 1
@@ -44,8 +45,10 @@ case "${1:-}" in
     git diff --cached --name-only | check "the staged paths" || found=1
     git var GIT_AUTHOR_IDENT | check "the author identity" || found=1
     git var GIT_COMMITTER_IDENT | check "the committer identity" || found=1
+    # --text and grep -a include binary files. sed drops the diff header, which
+    # ends at the first hunk line.
     while IFS= read -r -d '' f; do
-      { git diff --cached -U0 --no-color -- "$f" | grep -E '^\+' | grep -v -E '^\+\+\+ ' || true; } \
+      { git diff --cached -U0 --no-color --text -- "$f" | sed '1,/^@@/d' | grep -a -E '^\+' || true; } \
         | check "$f" || found=1
     done < <(git diff --cached --name-only -z --diff-filter=ACMR)
     ;;

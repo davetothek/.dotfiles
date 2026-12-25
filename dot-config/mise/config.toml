@@ -1,3 +1,5 @@
+[tools]
+"github:mfontanini/presenterm" = "latest"
 # SPDX-License-Identifier: MIT
 # Copyright David Kristiansen
 #

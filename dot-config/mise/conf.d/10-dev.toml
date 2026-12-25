@@ -22,7 +22,7 @@ npm = "latest"
 "conda:imagemagick" = "latest"
 
 # Python
-python = "3.15"
+python = "3.14"  # 3.15 has no prebuilt binary yet; mise builds it from source
 pipx = "latest"
 "pipx:xonsh" = { version = "latest", extras = "full" }  # Python shell; extras=full → ptk editor + pygments
 ty = "latest"

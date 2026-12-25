@@ -8,6 +8,9 @@
 experimental = true
 jobs = 32
 idiomatic_version_file_enable_tools = ["python"]
+# A shim never installs a missing tool. A shim-triggered install can
+# deadlock: a source build calls a shim, which waits for its own lock.
+not_found_auto_install = false
 
 [tools]
 # Toolchains — devcontainers need these too

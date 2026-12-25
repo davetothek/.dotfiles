@@ -33,7 +33,10 @@ if command -v bat >/dev/null 2>&1; then
     alias bgrep='batgrep --terminal-width="${COLUMNS:-80}"'
 
   command -v batman   >/dev/null 2>&1 && alias man='batman'
-  command -v batpipe  >/dev/null 2>&1 && alias less='batpipe'
+  # batpipe is a LESSOPEN preprocessor for less, not a pager. Its colors need -R,
+  # so the variables stay in the alias: a less that a script starts has no -R.
+  (( $+commands[batpipe] )) && \
+    alias less="LESSOPEN='|${commands[batpipe]} %s' BATPIPE=color less -R"
   # Keep real watch (different flag surface); expose batwatch as bwatch.
   command -v batwatch >/dev/null 2>&1 && alias bwatch='batwatch'
 else
@@ -61,8 +64,11 @@ command -v clip.exe >/dev/null 2>&1 && alias clip='clip.exe'
 # --- ssh wrapper: cleanup terminal after exit -------------------------------
 ssh() {
   command ssh "$@"
-  # Restore terminal defaults after exiting a remote session.
-  setterm -default -clear reset 2>/dev/null || true
+  local rc=$?
+  # Restore terminal defaults after exiting a remote session. Only on a
+  # terminal: the escape codes would corrupt redirected output.
+  [[ -t 1 ]] && setterm -default -clear reset 2>/dev/null
+  return rc
 }
 
 # --- wget, tmux, svn with XDG paths -----------------------------------------

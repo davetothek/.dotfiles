@@ -20,6 +20,13 @@ if [ ! -w "$XDG_RUNTIME_DIR" ]; then
   # 0700 is required by the XDG spec: the runtime dir must not be group- or
   # world-accessible, since it holds sockets and other live session state.
   [ -d "$XDG_RUNTIME_DIR" ] || mkdir -p -m 700 -- "$XDG_RUNTIME_DIR" 2>/dev/null
+  # The path is predictable, so another user can create it first. Accept only
+  # a real directory that this user owns, and set its mode. An empty value
+  # fails the -w test below.
+  if [ -L "$XDG_RUNTIME_DIR" ] || [ ! -O "$XDG_RUNTIME_DIR" ] ||
+    ! chmod 700 -- "$XDG_RUNTIME_DIR" 2>/dev/null; then
+    XDG_RUNTIME_DIR=
+  fi
 fi
 if [ -w "$XDG_RUNTIME_DIR" ]; then
   export XDG_RUNTIME_DIR
@@ -38,13 +45,39 @@ if [ -d "$XDG_CONFIG_HOME/environment.d" ]; then
     # without one — an SSH login or a container — has no WAYLAND_DISPLAY,
     # and the values then make every Qt program abort at start. Load the
     # conf only when a compositor is present.
+    # The session conf names a sway session, which a container and an SSH
+    # login do not have. It does not depend on WAYLAND_DISPLAY, because sway
+    # can start from a login shell that needs these values.
     case "$env_file" in
       *-wayland.conf) [ -n "${WAYLAND_DISPLAY-}" ] || continue ;;
+      *-session.conf)
+        [ ! -f /.dockerenv ] && [ -z "${SSH_CONNECTION-}" ] || continue
+        ;;
     esac
+    _zshenv_old=$PATH
     set -o allexport
     . "$env_file"
     set +o allexport
+    # Keep only the new directories that a conf puts in front of PATH. A child
+    # shell then has the order of its parent, and an active venv stays first.
+    case "$PATH" in
+      ?*":$_zshenv_old")
+        _zshenv_rest=${PATH%"$_zshenv_old"}
+        _zshenv_add=
+        while [ -n "$_zshenv_rest" ]; do
+          _zshenv_dir=${_zshenv_rest%%:*}
+          _zshenv_rest=${_zshenv_rest#*:}
+          case ":$_zshenv_old:" in
+            *":$_zshenv_dir:"*) ;;
+            *) _zshenv_add=$_zshenv_add$_zshenv_dir: ;;
+          esac
+        done
+        PATH=$_zshenv_add$_zshenv_old
+        unset _zshenv_rest _zshenv_add _zshenv_dir
+        ;;
+    esac
   done
+  unset _zshenv_old
 fi
 
 # MISE_GLOBAL_CONFIG_FILE replaces the whole mise global config set, conf.d
@@ -60,7 +93,7 @@ export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 # builtin (no fork), and %%.* trims any domain to match `hostname -s`.
 export ZSH_CACHE_DIR="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/zsh}"
 # Two-step expansion (not zsh's nested ${${...}}) so bash can source this file
-# too (bootstrap does, under `set -u`).
+# too.
 _zshenv_host="${HOST:-${HOSTNAME:-host}}"
 export ZSH_COMPDUMP="${ZSH_COMPDUMP:-$ZSH_CACHE_DIR/.zcompdump-${_zshenv_host%%.*}}"
 unset _zshenv_host

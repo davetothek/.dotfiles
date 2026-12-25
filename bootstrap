@@ -126,12 +126,13 @@ rm -f "$XDG_CACHE_HOME"/zsh/*-init.zsh
   # `git clean -xdf` would delete it. It refuses to move anything git tracks,
   # so it cannot rewrite repository content.
   #
-  # The repo itself is the package. With no package name, stow.sh takes each
-  # folder without a dot- prefix, such as hooks/, as a package, and it then
-  # skips the dotfiles.
+  # The repo itself is the package, so the package name is ".". With no package
+  # name, stow.sh takes each folder without a dot- prefix, such as hooks/, as a
+  # package, and it then skips the dotfiles. The repo is also the source
+  # directory, because stow.sh refuses a source directory that is the target.
+  # The parent of the repo is usually $HOME, which is the target.
   step 'Stow the dotfiles'
-  stow.sh --dotfiles -f -d "$(dirname "$SCRIPT_DIR")" -t "$HOME" \
-          -S "$(basename "$SCRIPT_DIR")"
+  stow.sh --dotfiles -f -d "$SCRIPT_DIR" -t "$HOME" -S .
 )
 
 # ----- SSH client settings -----

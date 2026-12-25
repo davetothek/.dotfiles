@@ -23,8 +23,9 @@ dot-zshenv##shell.zsh       →   ~/.zshenv   (## suffix stripped, see below)
 
 Top-level packages: `dot-config/`, `dot-claude/`, `dot-local/`, `dot-gnupg/`,
 plus a few root files. Running
-`stow.sh --dotfiles -d .. -t ~ -S "$(basename "$PWD")"` from the repo root stows
-them all into `~`. Name the repo as the package: without a name, `stow.sh` stows only `hooks/`.
+`stow.sh --dotfiles -t ~ -S .` from the repo root stows them all into `~`. Keep the
+`.`, which names the repo as the package: without a name, `stow.sh` stows only `hooks/`.
+Do not use `-d ..`: `stow.sh` refuses a source directory that is also the target.
 
 - `.stowignore` — glob patterns for files that live here but must **not** be
   symlinked (project scaffolding: `bootstrap`, `AGENTS.md`, `.github/`, `.gitignore`,

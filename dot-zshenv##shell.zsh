@@ -79,10 +79,56 @@ if [ -f /.dockerenv ]; then
   if [ -n "${TTY:-}" ]; then
     export GPG_TTY="$TTY"
   fi
+  # The container writes its own environment to /etc/environment at start.
+  # A docker exec shell gets that environment from docker. A login through the
+  # user sshd does not, because the sshd runs without PAM and pam_env never
+  # reads the file, and a tmux pane gets the environment of the tmux server,
+  # whatever its client. Import each variable that the shell does not have, and
+  # put the PATH entries that it does not have in front. The last PATH line
+  # applies, as in pam_env. A shell that has the full environment stays the
+  # same. Nested shells inherit the result and skip the import.
+  if [ -z "${_ZSHENV_ETC_ENV:-}" ] && [ -r /etc/environment ]; then
+    _zshenv_path=
+    while IFS= read -r _zshenv_line || [ -n "$_zshenv_line" ]; do
+      _zshenv_key=${_zshenv_line%%=*}
+      case $_zshenv_key in
+        '' | [0-9]* | *[!A-Za-z0-9_]*) continue ;;
+      esac
+      _zshenv_val=${_zshenv_line#*=}
+      _zshenv_val=${_zshenv_val#\"}
+      _zshenv_val=${_zshenv_val%\"}
+      if [ "$_zshenv_key" = PATH ]; then
+        _zshenv_path=$_zshenv_val
+      elif eval "[ -z \"\${$_zshenv_key+x}\" ]"; then
+        export "$_zshenv_key=$_zshenv_val"
+      fi
+    done </etc/environment
+    _zshenv_add=
+    _zshenv_rest=$_zshenv_path:
+    while [ -n "$_zshenv_rest" ]; do
+      _zshenv_dir=${_zshenv_rest%%:*}
+      _zshenv_rest=${_zshenv_rest#*:}
+      case ":$PATH:" in
+        *":$_zshenv_dir:"*) ;;
+        *) [ -n "$_zshenv_dir" ] && _zshenv_add=$_zshenv_add$_zshenv_dir: ;;
+      esac
+    done
+    export PATH="$_zshenv_add$PATH"
+    export _ZSHENV_ETC_ENV=1
+    unset _zshenv_path _zshenv_line _zshenv_key _zshenv_val _zshenv_add _zshenv_rest _zshenv_dir
+  fi
   if [ -r "$DEVCONTAINER_ENV_FILE" ]; then
     set -a
     . "$DEVCONTAINER_ENV_FILE"
     set +a
+  fi
+  # The dynamic environment file overrides the static file above. The image's
+  # /etc/zsh/zshenv defines _dynamic_env_apply and runs it before this file, so
+  # apply it again here. A shell with no prompt, such as the VS Code environment
+  # probe (zsh -lic), never runs the precmd hook that applies it later. The
+  # ZSH_VERSION guard skips the zsh-only test when bash sources this file.
+  if [ -n "${ZSH_VERSION:-}" ] && (( $+functions[_dynamic_env_apply] )); then
+    _dynamic_env_apply
   fi
 fi
 

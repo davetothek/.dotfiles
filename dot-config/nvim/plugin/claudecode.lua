@@ -154,6 +154,32 @@ local claude = require('utils.lazy').add({
       },
     })
 
+    -- Reload buffers that Claude changes on disk. 'autoread' reloads a file
+    -- only when Neovim checks its timestamp: on focus, after a shell command,
+    -- or on :checktime. Claude writes from another pane while this pane can
+    -- keep focus, so a timer runs the check while Claude is connected. The
+    -- check skips modified buffers, so it never opens a reload prompt.
+    vim.o.autoread = true
+    local function checktime_clean_buffers()
+      if not require('claudecode').is_claude_connected() then
+        return
+      end
+      if vim.fn.mode() == 'c' or vim.fn.getcmdwintype() ~= '' then
+        return
+      end
+      for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        if
+          vim.api.nvim_buf_is_loaded(buf)
+          and vim.bo[buf].buftype == ''
+          and not vim.bo[buf].modified
+          and vim.api.nvim_buf_get_name(buf) ~= ''
+        then
+          pcall(vim.cmd, 'checktime ' .. buf)
+        end
+      end
+    end
+    vim.uv.new_timer():start(1000, 1000, vim.schedule_wrap(checktime_clean_buffers))
+
     -- Bind <leader>as in any neo-tree buffers that were already open at load.
     for _, buf in ipairs(vim.api.nvim_list_bufs()) do
       if vim.bo[buf].filetype == 'neo-tree' then

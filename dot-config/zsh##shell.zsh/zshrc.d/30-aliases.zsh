@@ -160,7 +160,7 @@ dce() {
 
   # ── dotfiles provisioning (only used when creating a new container) ───
   local -a dotfiles_args=(
-    --dotfiles-repository "https://github.com/davidKristiansen/.dotfiles.git"
+    --dotfiles-repository "https://github.com/davetothek/.dotfiles.git"
     --dotfiles-install-command "bootstrap"
     --dotfiles-target-path '$HOME/.dotfiles'
   )

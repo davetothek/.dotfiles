@@ -19,6 +19,8 @@ require('utils.lazy').add({
       { '<leader>e', group = 'explorer' },
       { '<leader>f', group = 'find' },
       { '<leader>g', group = 'git' },
+      { '<leader>i', group = 'ish (this machine)' },
+      { '<leader>ir', group = 'ish (server)' },
       { '<leader>n', group = 'notes' },
       { '<leader>o', group = 'org' },
       { '<leader>a', group = 'ai' },

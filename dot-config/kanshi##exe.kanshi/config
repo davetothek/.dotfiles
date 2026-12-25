@@ -34,3 +34,12 @@ profile meeting_room {
     output "Sony SONY TV*" position 1920,0 mode 3840x2160 scale 2
     exec kanshi-meeting-room
 }
+
+# Some docks do not pass the monitor EDID through. The monitor then has no
+# make, model or serial, and sway offers only fallback modes. Force the native
+# mode of the Samsung Odyssey G9 (LS49CG954EUXEN). Without EDID the link
+# accepts 5120x1440 only at 30 Hz.
+profile dock_no_edid {
+    output eDP-1 position 1600,1440 mode 1920x1200
+    output "Unknown Unknown Unknown" position 0,0 mode --custom 5120x1440@30Hz
+}

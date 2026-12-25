@@ -122,27 +122,6 @@ Run window commands through `exec_lua`. Keep the terminal window in place:
 layout, for `checktime`, and for options. Do not use it to rewrite buffer
 text when `lsp_apply_edit`, or a disk edit with `checktime`, does the job.
 
-# adoc-index (personal)
-
-adoc-index is my personal, local MCP for semantic search over an AsciiDoc specification set. It is
-a personal tool, not a team install, so it lives in my personal config. It is work in progress and
-I may swap it for another local indexer later.
-
-When adoc-index is connected and the repo has an AsciiDoc spec tree, send natural-language spec
-questions to it before you read the raw `.adoc` files. The index renders the `include::` shells and
-ranks with a hybrid embedding plus FTS5 keyword search. It runs fully local.
-
-- **`gather_context(question, k_docs=4, char_budget=24000)`** — start here. It returns the most
-  relevant spec sections as rendered text in one budget-capped bundle. It lists anything that did
-  not fit under `omitted` with the exact follow-up call.
-- **`get_doc(doc_path, heading="", max_chars=12000)`** — one document's rendered text. Pass
-  `heading` (a case-insensitive substring) to fetch one section.
-- **`search(query, k_docs=6)`** — ranked pointers, no bodies. Use it to survey or to widen.
-- **`index_stats()`** — document and chunk counts, vector dim, and model.
-- Cite each result's `source_ref` / `doc_path` and heading path.
-
-Refresh after spec edits with `adoc-index index-docs`. It is incremental. `--rebuild` re-renders all.
-
 # Writing rules
 
 Apply these to every project. Do not wait for a request.

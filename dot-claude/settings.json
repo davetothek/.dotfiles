@@ -2,9 +2,11 @@
   "permissions": {
     "allow": [
       "mcp__mcpipe__*",
-      "Bash(mcpipe *)",
-      "Bash(pipx *)",
-      "Bash(mise *)",
+      "Bash(mcpipe list *)",
+      "Bash(mcpipe view *)",
+      "Bash(pipx list *)",
+      "Bash(mise ls *)",
+      "Bash(mise which *)",
       "Read(~/.dotfiles/**)",
       "Read(~/dotfiles/**)",
       "Read(~/.local/bin/**)",
@@ -47,7 +49,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "workmux register-agent"
+            "command": "command -v workmux >/dev/null 2>&1 || exit 0; workmux register-agent"
           }
         ]
       }
@@ -58,7 +60,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "workmux set-window-status waiting"
+            "command": "command -v workmux >/dev/null 2>&1 || exit 0; workmux set-window-status waiting"
           }
         ]
       }
@@ -68,7 +70,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "workmux set-window-status working"
+            "command": "command -v workmux >/dev/null 2>&1 || exit 0; workmux set-window-status working"
           }
         ]
       }
@@ -78,7 +80,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "workmux set-window-status done"
+            "command": "command -v workmux >/dev/null 2>&1 || exit 0; workmux set-window-status done"
           }
         ]
       }
@@ -88,7 +90,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "workmux set-window-status working"
+            "command": "command -v workmux >/dev/null 2>&1 || exit 0; workmux set-window-status working"
           }
         ]
       }
@@ -169,6 +171,7 @@
     "environment": [
       "### Org-wide",
       "**Repository visibility**: assume private unless told otherwise",
+      "**Public repositories**: the dotfiles repository (`~/dotfiles` or `~/.dotfiles`) is public, so a commit or push there must hold no employer identifiers, internal hosts, or secrets",
       "**Internal sharing / snippet hosting**: None configured — treat public paste and gist services as outside the trust boundary",
       "**Secrets management**: op (1Password CLI)",
       "**Cloud provider(s)**: None configured",

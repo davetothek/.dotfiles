@@ -1,9 +1,6 @@
 {
   "permissions": {
     "allow": [
-      "mcp__mcpipe__*",
-      "Bash(mcpipe list *)",
-      "Bash(mcpipe view *)",
       "Bash(pipx list *)",
       "Bash(mise ls *)",
       "Bash(mise which *)",

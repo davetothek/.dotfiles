@@ -34,6 +34,27 @@ require('core.lsp')
 -- Built-in UI2 (replaces noice.nvim; official 0.12 API despite the underscore)
 require('vim._core.ui2').enable({})
 
+-- ui2 reopens its message floats synchronously from every UI event. A session
+-- restore (:restart) runs `:only`, which closes them, and then reloads a
+-- buffer. The LSP detach in that reload resets diagnostics, the statusline
+-- redraw sends msg_ruler, and nvim_open_win fails with E1159 while the buffer
+-- closes. Skip E1159 and reopen on the next loop iteration. Other errors
+-- still raise.
+-- TODO(dkristiansen): delete when a Neovim release guards check_targets
+do
+  local ui2 = require('vim._core.ui2')
+  local check_targets = ui2.check_targets
+  ui2.check_targets = function()
+    local ok, err = pcall(check_targets)
+    if not ok then
+      if not tostring(err):find('E1159') then
+        error(err, 0)
+      end
+      vim.schedule(check_targets)
+    end
+  end
+end
+
 -- Keymaps loaded last (all plugins available via plugin/ auto-sourcing)
 -- Use after/ directory to ensure keymaps run after all plugin/ files
 -- PackChanged hooks live inside each plugin/*.lua file (self-contained)

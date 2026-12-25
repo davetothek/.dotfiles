@@ -72,5 +72,17 @@ image/x-portable-pixmap=swayimg.desktop
 image/x-targa=swayimg.desktop
 image/x-tga=swayimg.desktop
 video/webm=mpv.desktop
-x-scheme-handler/mailto=microsoft-edge.desktop
+x-scheme-handler/mailto=userapp-Thunderbird-FZ6AX3.desktop
 x-scheme-handler/bitwarden=bitwarden.desktop
+x-scheme-handler/codex=chatgpt.desktop
+application/vnd.openxmlformats-officedocument.presentationml.presentation=libreoffice-impress.desktop
+x-scheme-handler/claude=com.anthropic.Claude.desktop
+application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=libreoffice-calc.desktop
+message/rfc822=userapp-Thunderbird-FZ6AX3.desktop
+x-scheme-handler/mid=userapp-Thunderbird-FZ6AX3.desktop
+
+[Added Associations]
+application/vnd.openxmlformats-officedocument.presentationml.presentation=libreoffice-impress.desktop;
+application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=libreoffice-calc.desktop;
+x-scheme-handler/mailto=userapp-Thunderbird-FZ6AX3.desktop;
+x-scheme-handler/mid=userapp-Thunderbird-FZ6AX3.desktop;

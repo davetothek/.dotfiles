@@ -51,11 +51,11 @@ require('utils.lazy').add({
         (function()
           local ok, gtest = pcall(require, 'neotest-gtest')
           if ok then
+            -- setup() replaces the default matcher, so keep a reference to it.
+            local is_test_file = require('neotest-gtest.config').is_test_file
             return gtest.setup({
               is_test_file = function(p)
-                if p:find('/build/') then
-                  return false
-                end
+                return not p:find('/build/', 1, true) and is_test_file(p)
               end,
             })
           end
@@ -86,13 +86,7 @@ require('utils.lazy').add({
       status = { virtual_text = false, signs = true },
       output = { open_on_run = true },
       output_panel = { open = 'botright split | resize 15' },
-      signs = {
-        enabled = true,
-        passed = '',
-        failed = '',
-        running = '',
-        skipped = '',
-      },
+      icons = { passed = '✓', failed = '✗', running = '●', skipped = '○' },
       strategies = {
         integrated = { width = 180, height = 40 },
       },

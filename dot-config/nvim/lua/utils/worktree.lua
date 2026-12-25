@@ -382,6 +382,22 @@ function M.create()
   end)
 end
 
+--- Report the deleted worktree, then ask whether its branch goes too.
+local function offer_branch_delete(wt)
+  notify('Deleted worktree: ' .. wt.path)
+  vim.defer_fn(function()
+    vim.ui.select({ 'Yes', 'No' }, { prompt = "Delete branch '" .. wt.branch .. "'?" }, function(d)
+      if d == 'Yes' then
+        local out, ok = shell('git branch -D ' .. vim.fn.shellescape(wt.branch))
+        notify(
+          ok and ('Deleted branch: ' .. wt.branch) or ('Failed:\n' .. out),
+          ok and vim.log.levels.INFO or vim.log.levels.WARN
+        )
+      end
+    end)
+  end, 50)
+end
+
 function M.delete()
   local worktrees = get_worktrees()
   if not worktrees then
@@ -422,30 +438,30 @@ function M.delete()
             if c ~= 'Yes' then
               return
             end
-            local _, ok = shell('git worktree remove ' .. vim.fn.shellescape(wt.path))
-            if not ok then
-              _, ok = shell('git worktree remove --force ' .. vim.fn.shellescape(wt.path))
-            end
+            local path = vim.fn.shellescape(wt.path)
+            local out, ok = shell('git worktree remove ' .. path)
             if ok then
-              notify('Deleted worktree: ' .. wt.path)
-              vim.defer_fn(function()
-                vim.ui.select(
-                  { 'Yes', 'No' },
-                  { prompt = "Delete branch '" .. wt.branch .. "'?" },
-                  function(d)
-                    if d == 'Yes' then
-                      local out, bok = shell('git branch -D ' .. vim.fn.shellescape(wt.branch))
-                      notify(
-                        bok and ('Deleted branch: ' .. wt.branch) or ('Failed:\n' .. out),
-                        bok and vim.log.levels.INFO or vim.log.levels.WARN
-                      )
-                    end
-                  end
-                )
-              end, 50)
-            else
-              notify('Failed to delete worktree', vim.log.levels.ERROR)
+              return offer_branch_delete(wt)
             end
+            -- git refuses a worktree with modified or untracked files, and
+            -- --force destroys them. Only a second answer permits that.
+            notify('git refused:\n' .. vim.trim(out), vim.log.levels.WARN)
+            vim.defer_fn(function()
+              vim.ui.select(
+                { 'No', 'Yes' },
+                { prompt = "Force delete '" .. wt.branch .. "' and lose its uncommitted files?" },
+                function(f)
+                  if f ~= 'Yes' then
+                    return
+                  end
+                  local force_out, forced = shell('git worktree remove --force ' .. path)
+                  if forced then
+                    return offer_branch_delete(wt)
+                  end
+                  notify('Failed:\n' .. vim.trim(force_out), vim.log.levels.ERROR)
+                end
+              )
+            end, 50)
           end)
         end, 50)
       end,

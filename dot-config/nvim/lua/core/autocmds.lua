@@ -18,6 +18,12 @@ vim.api.nvim_create_autocmd('BufWritePre', {
     if vim.bo.filetype ~= '' and trim_skip_ft[vim.bo.filetype] then
       return
     end
+    -- In binary data the bytes before a newline are content. Without -b, a NUL
+    -- byte or the latin1 fallback (the bytes are not valid UTF-8) marks such a
+    -- file. The fallback also leaves real latin1 text untrimmed.
+    if vim.bo.binary or vim.bo.fileencoding == 'latin1' or vim.fn.search([[\%x00]], 'cnw') > 0 then
+      return
+    end
     local view = vim.fn.winsaveview()
     vim.cmd([[keeppatterns %s/\s\+$//e]])
     vim.fn.winrestview(view)

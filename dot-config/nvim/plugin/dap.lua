@@ -94,9 +94,9 @@ require('utils.lazy').add({
     }
 
     -- UI bits
-    vim.fn.sign_define('DapBreakpoint', { text = '', texthl = 'DiagnosticError' })
-    vim.fn.sign_define('DapBreakpointRejected', { text = '', texthl = 'DiagnosticWarn' })
-    vim.fn.sign_define('DapStopped', { text = '', texthl = 'DiagnosticInfo' })
+    vim.fn.sign_define('DapBreakpoint', { text = '●', texthl = 'DiagnosticError' })
+    vim.fn.sign_define('DapBreakpointRejected', { text = '⊘', texthl = 'DiagnosticWarn' })
+    vim.fn.sign_define('DapStopped', { text = '▶', texthl = 'DiagnosticInfo' })
 
     vim.api.nvim_create_user_command('DapPYHere', function()
       dap.run(dap.configurations.python[1])

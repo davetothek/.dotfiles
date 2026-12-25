@@ -4,7 +4,7 @@
 require('utils.lazy').add({
   src = 'https://github.com/nvim-treesitter/nvim-treesitter',
   deps = {
-    { src = 'https://github.com/nvim-treesitter/nvim-treesitter-textobjects', branch = 'main' },
+    'https://github.com/nvim-treesitter/nvim-treesitter-textobjects',
   },
   lazy = false,
   -- Rebuild parsers when nvim-treesitter is updated.
@@ -102,7 +102,12 @@ require('utils.lazy').add({
     vim.keymap.set({ 'n', 'x', 'o' }, ']f', function()
       move.goto_next_start('@function.outer', 'textobjects')
     end, { desc = 'Next function start' })
+    -- In diff mode, ]c and [c keep the built-in jump between changes.
     vim.keymap.set({ 'n', 'x', 'o' }, ']c', function()
+      if vim.wo.diff then
+        vim.cmd('normal! ' .. vim.v.count1 .. ']c')
+        return
+      end
       move.goto_next_start('@class.outer', 'textobjects')
     end, { desc = 'Next class start' })
     vim.keymap.set({ 'n', 'x', 'o' }, ']F', function()
@@ -115,6 +120,10 @@ require('utils.lazy').add({
       move.goto_previous_start('@function.outer', 'textobjects')
     end, { desc = 'Prev function start' })
     vim.keymap.set({ 'n', 'x', 'o' }, '[c', function()
+      if vim.wo.diff then
+        vim.cmd('normal! ' .. vim.v.count1 .. '[c')
+        return
+      end
       move.goto_previous_start('@class.outer', 'textobjects')
     end, { desc = 'Prev class start' })
     vim.keymap.set({ 'n', 'x', 'o' }, '[F', function()

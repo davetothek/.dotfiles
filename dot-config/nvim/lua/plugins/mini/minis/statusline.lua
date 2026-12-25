@@ -10,6 +10,17 @@ vim.api.nvim_create_autocmd('RecordingEnter', {
   end,
 })
 
+-- What the ish index is doing, empty unless it is doing something.
+-- The ish pack is optional. Search for it one time, not on each redraw.
+local ish
+local function ish_status()
+  if ish == nil then
+    local ok, mod = pcall(require, 'utils.ish')
+    ish = ok and mod
+  end
+  return ish and ish.statusline() or ''
+end
+
 return {
   content = {
     active = function()
@@ -21,8 +32,6 @@ return {
       local filename = vim.fn.expand('%:t')
       local fileinfo = MiniStatusline.section_fileinfo({ trunc_width = 120 })
       local location = MiniStatusline.section_location({ trunc_width = 75 })
-      -- What the ish index is doing, empty unless it is doing something.
-      local ish = require('utils.ish').statusline()
       -- local fmt_mode      = fmt.status_icon()
 
       -- Macro indicator (shows when recording a macro)
@@ -38,7 +47,7 @@ return {
         '%<',
         { hl = 'MiniStatuslineFilename', strings = {} },
         '%=',
-        { hl = 'MiniStatuslineFileinfo', strings = { ish, fileinfo } },
+        { hl = 'MiniStatuslineFileinfo', strings = { ish_status(), fileinfo } },
         { hl = mode_hl, strings = { location } },
       })
     end,

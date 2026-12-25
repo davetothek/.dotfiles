@@ -24,13 +24,14 @@ local function keymaps(bufnr)
     { 'n', 'grr', picker('lsp_references'), 'List References' },
     { 'n', 'gri', picker('lsp_implementations'), 'Go to Implementation' },
     { 'n', 'grt', picker('lsp_type_definitions'), 'Go to Type Definition' },
-    { 'n', 'gl', picker('diagnostics'), 'Line Diagnostics' },
+    { 'n', 'gl', vim.diagnostic.open_float, 'Line Diagnostics' },
     { 'n', 'gD', vim.lsp.buf.declaration, 'Go to Declaration' },
     {
       'n',
       'gvD',
       function()
-        vim.lsp.buf.declaration({ jump_to_location_opts = { command = 'vsplit' } })
+        vim.cmd('vsplit')
+        vim.lsp.buf.declaration()
       end,
       'Go to Declaration (Vertical Split)',
     },

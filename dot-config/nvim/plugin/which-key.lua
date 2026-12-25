@@ -24,7 +24,6 @@ require('utils.lazy').add({
       { '<leader>n', group = 'notes' },
       { '<leader>o', group = 'org' },
       { '<leader>a', group = 'ai' },
-      { '<leader>p', group = 'pi' },
       { '<leader>r', group = 'run' },
       { '<leader>t', group = 'tests' },
       { '<leader>T', group = 'toggles' },

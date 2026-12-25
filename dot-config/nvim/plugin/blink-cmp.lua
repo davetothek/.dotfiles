@@ -23,16 +23,20 @@ require('utils.lazy').add({
       require('blink.cmp').build():pwait()
     end)
 
-    -- LuaSnip jsregexp build
+    -- LuaSnip jsregexp build, in the LuaSnip checkout. LuaSnip loads the
+    -- library on the next start.
+    local luasnip = vim.fn.stdpath('data') .. '/site/pack/core/opt/LuaSnip'
     local function build_jsregexp()
-      local ok, fn = pcall(vim.fn.system, { 'make', 'install_jsregexp' })
-      if not ok then
-        vim.notify('LuaSnip jsregexp build failed: ' .. tostring(fn), vim.log.levels.WARN)
+      local out = vim.fn.system({ 'make', '-C', luasnip, 'install_jsregexp' })
+      if vim.v.shell_error ~= 0 then
+        vim.notify('LuaSnip jsregexp build failed:\n' .. out, vim.log.levels.WARN)
       end
     end
 
-    local lib = vim.fn.stdpath('data') .. '/site/pack/core/opt/LuaSnip/lib'
-    if vim.fn.empty(vim.fn.glob(lib .. '/*jsregexp*')) > 0 then
+    if
+      vim.fn.executable('make') == 1
+      and not vim.uv.fs_stat(luasnip .. '/deps/luasnip-jsregexp.so')
+    then
       vim.schedule(build_jsregexp)
     end
 

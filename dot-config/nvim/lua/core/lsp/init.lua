@@ -79,6 +79,9 @@ vim.api.nvim_create_user_command('LspFixAll', function()
   vim.notify(applied and 'FixAll applied' or 'No FixAll actions')
 end, { desc = 'LSP: fix all (Ruff/typos-lsp/etc.) — manual only' })
 
+-- Neovim maps only .jinja to the file type that jinja_lsp attaches to.
+vim.filetype.add({ extension = { j2 = 'jinja', jinja2 = 'jinja' } })
+
 vim.lsp.enable(M.servers())
 
 return M

@@ -55,7 +55,6 @@ end
 
 opt.updatetime = 200 -- CursorHold delay
 opt.inccommand = 'nosplit' -- live :substitute preview
-opt.timeoutlen = 300
 opt.sessionoptions = { 'buffers', 'curdir', 'tabpages', 'winsize' }
 opt.wildmode = 'longest:full,full'
 opt.fileencodings = 'ucs-bom,utf-8,sjis,default'

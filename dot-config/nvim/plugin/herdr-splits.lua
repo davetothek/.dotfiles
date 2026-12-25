@@ -53,6 +53,8 @@ require('utils.lazy').add({
       hs.move_cursor_right()
     end, { desc = 'Navigate right split/pane' })
 
+    -- In normal mode <M-j> and <M-k> resize here and replace the move-line maps
+    -- of core.keymaps. Moving a line keeps these keys in insert and visual mode.
     map('n', '<M-h>', function()
       hs.resize_left()
     end, { desc = 'Resize split/pane left' })

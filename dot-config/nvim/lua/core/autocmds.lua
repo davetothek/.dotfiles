@@ -45,6 +45,10 @@ vim.api.nvim_create_autocmd('BufReadPost', {
 vim.api.nvim_create_autocmd('BufWritePre', {
   group = vim.api.nvim_create_augroup('auto_create_dir', { clear = true }),
   callback = function(ev)
+    -- A URL buffer, such as fugitive://, has no parent directory on disk.
+    if ev.match:match('^%w[%w+.-]*://') then
+      return
+    end
     local file = vim.uv.fs_realpath(ev.match) or ev.match
     vim.fn.mkdir(vim.fn.fnamemodify(file, ':p:h'), 'p')
   end,
@@ -108,12 +112,62 @@ vim.api.nvim_create_autocmd('TextYankPost', {
 
 -- Dynamic colorcolumn — only shown when a line exceeds the limit
 --
--- The column width is read from the attached LSP server (e.g. ruff
--- lineLength) and falls back to vim.b.colorcolumn_limit or 88.
+-- The column width in a Python buffer is the line-length of the ruff project.
+-- vim.b.colorcolumn_limit overrides it, and every other buffer uses 88.
 local cc_group = vim.api.nvim_create_augroup('dynamic_colorcolumn', { clear = true })
 
+--- Read `line-length` from one ruff config file.
+---@param path string
+---@return integer? limit nil if the file does not set it
+---@return boolean is_ruff false for a pyproject.toml without a ruff table
+local function read_line_length(path)
+  local pyproject = vim.fs.basename(path) == 'pyproject.toml'
+  local wanted = pyproject and 'tool.ruff' or ''
+  local section, is_ruff = '', not pyproject
+  local ok, lines = pcall(vim.fn.readfile, path)
+  for _, line in ipairs(ok and lines or {}) do
+    local header = line:match('^%s*%[+%s*([^%]]-)%s*%]')
+    if header then
+      section = header
+      is_ruff = is_ruff or vim.startswith(header .. '.', 'tool.ruff.')
+    elseif section == wanted then
+      local limit = tonumber(line:match('^%s*line%-length%s*=%s*(%d+)'))
+      if limit then
+        return limit, true
+      end
+    end
+  end
+  return nil, is_ruff
+end
+
+--- Line length of the nearest ruff config at or above `dir`, in the order that
+--- ruff uses. An `extend` key is not followed.
+---@param dir string
+---@return integer
+local function ruff_line_length(dir)
+  while true do
+    for _, name in ipairs({ '.ruff.toml', 'ruff.toml', 'pyproject.toml' }) do
+      local path = vim.fs.joinpath(dir, name)
+      if vim.uv.fs_stat(path) then
+        local limit, is_ruff = read_line_length(path)
+        if is_ruff then
+          return limit or 88
+        end
+      end
+    end
+    local parent = vim.fs.dirname(dir)
+    if parent == dir then
+      return 88
+    end
+    dir = parent
+  end
+end
+
+-- Limit per directory. The autocmd below clears it when a config is written.
+local ruff_limits = {}
+
 --- Resolve the line-length limit for the current buffer.
---- Priority: buffer-local override > LSP server setting > 88.
+--- Priority: buffer-local override > ruff config > 88.
 local function get_line_limit(bufnr)
   bufnr = bufnr or 0
   -- Buffer-local override (user can `:let b:colorcolumn_limit = 120`)
@@ -122,31 +176,13 @@ local function get_line_limit(bufnr)
     return override
   end
 
-  -- Query attached LSP clients for a line-length setting
-  local clients = vim.lsp.get_clients({ bufnr = bufnr })
-  for _, client in ipairs(clients) do
-    local s = client.settings or {}
-    -- ruff: settings.lineLength
-    if s.lineLength then
-      return s.lineLength
-    end
-    -- ruff (nested): settings.ruff.lineLength
-    if s.ruff and s.ruff.lineLength then
-      return s.ruff.lineLength
-    end
-    -- pylsp / pycodestyle: settings.pylsp.plugins.pycodestyle.maxLineLength
-    local pylsp = s.pylsp
-    if pylsp and pylsp.plugins and pylsp.plugins.pycodestyle then
-      local ml = pylsp.plugins.pycodestyle.maxLineLength
-      if ml then
-        return ml
-      end
-    end
-    -- rust_analyzer doesn't expose a line width, but rustfmt uses
-    -- max_width; not typically available via LSP settings.
+  local name = vim.api.nvim_buf_get_name(bufnr)
+  if vim.bo[bufnr].filetype ~= 'python' or name == '' or name:match('^%w[%w+.-]*://') then
+    return 88
   end
-
-  return 88
+  local dir = vim.fs.dirname(name)
+  ruff_limits[dir] = ruff_limits[dir] or ruff_line_length(dir)
+  return ruff_limits[dir]
 end
 
 --- Build skip-set from user config (vim.g.colorcolumn_skip_filetypes).
@@ -195,12 +231,12 @@ vim.api.nvim_create_autocmd({ 'TextChanged', 'WinScrolled', 'InsertLeave', 'BufW
   callback = update_colorcolumn,
 })
 
--- Re-evaluate when an LSP server attaches (line limit may change)
-vim.api.nvim_create_autocmd('LspAttach', {
+-- Read the limit again after a ruff config changes.
+vim.api.nvim_create_autocmd('BufWritePost', {
   group = cc_group,
+  pattern = { 'ruff.toml', '.ruff.toml', 'pyproject.toml' },
   callback = function()
-    -- Small delay so the server's settings are fully populated
-    vim.defer_fn(update_colorcolumn, 100)
+    ruff_limits = {}
   end,
 })
 

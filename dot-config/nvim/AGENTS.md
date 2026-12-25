@@ -32,7 +32,7 @@ Startup sequence:
 All plugins load through one declarative helper, **`lua/utils/lazy.lua`**. A plugin file is a single `require('utils.lazy').add({ ... })` call; the helper owns the load guard, the `vim.pack.add()`, the trigger wiring, the stub→real keymap swap, and error handling (`config` runs under `pcall`). This is the single way to add a plugin — never hand-roll a `loaded` flag, stub table, or `nvim_feedkeys` replay.
 
 **Spec fields:**
-- `src` / `deps` — plugin source(s); `deps` load before `src` (string URLs or `{ src=, version=, branch= }` tables).
+- `src` / `deps` — plugin source(s); `deps` load before `src` (string URLs or `{ src=, version= }` tables; `version` takes a branch, tag, commit or `vim.version.range()`, and belongs only in a plugin's own spec, never in `deps`).
 - **Load tier** (pick one; omit all triggers *and* `lazy` ⇒ `vim.schedule`, "later"):
   - `lazy = false` — eager, during `plugin/` sourcing.
   - `lazy = true` — no automatic trigger; loads only through the `load()` handle that `add()` returns (e.g. lsp-file-operations, loaded from neo-tree's `config`).
@@ -50,18 +50,19 @@ Combine triggers in one spec to share a single load guard (e.g. obsidian loads o
 
 | Tier | Trigger | Plugins |
 |------|---------|---------|
-| **Eager** (`lazy=false`) | during sourcing | 00-gruvbox, 01-mini, 02-treesitter, which-key |
-| **Later** (`vim.schedule`) | next tick | 03-fzf-lua, blink-cmp, dial, gitsigns (git.lua), nvim-mcp, herdr-splits |
-| **event** | autocmd | blink-pairs (`InsertEnter`), tabout (`InsertEnter`), mason (`BufReadPre`/`FileType`), hlslens (`CmdlineEnter`) |
-| **ft** | FileType | typst (`typst`), vimtex (`tex`), render-markdown (`markdown`), obsidian (`markdown` in vault) |
+| **Eager** (`lazy=false`) | during sourcing | 00-gruvbox, 01-mini, 02-treesitter, snacks, vim-fetch, which-key |
+| **Later** (`vim.schedule`) | next tick | 03-fzf-lua, blink-cmp, dial, gitsigns (git.lua), nvim-mcp, tabby, herdr-splits |
+| **event** | autocmd | blink-pairs (`InsertEnter`), tabout (`InsertEnter`), mason (`BufReadPre`/`FileType`), guess-indent (`BufReadPre`/`BufNewFile`), hlslens (`CmdlineEnter`) |
+| **ft** | FileType | typst (`typst`), vimtex (`tex`), render-markdown (`markdown`), obsidian (`markdown` in vault), orgmode (`org`) |
 | **cmd** | user command | sshfs (`:SSHConnect`/`:SSHConfig`) |
-| **keys** | first keypress | dap (`<F5>`/`<leader>d*`), neotest (`<leader>t*`), overseer (`<leader>r*`), claudecode (`<leader>a*`), pi (`<leader>p*`), hex (`<leader>Tx`), neo-tree UI (`<leader>e*`), obsidian (`<leader>n*`), git heavy (`<leader>g*`), hlslens (`n`/`N`/`*`/`#`/`g*`/`g#`, `<leader>l`) |
+| **keys** | first keypress | dap (`<F5>`/`<leader>d*`), neotest (`<leader>t*`), overseer (`<leader>r*`), claudecode (`<leader>a*`), orgmode (`<leader>oa`/`<leader>oc`), hex (`<leader>Tx`), neo-tree UI (`<leader>e*`), obsidian (`<leader>n*`), git heavy (`<leader>g*`), hlslens (`n`/`N`/`*`/`#`/`g*`/`g#`, `<leader>l`) |
 | **cond** | env gate | tmux (`$TMUX`), herdr-splits (`$HERDR_ENV`) |
 
 **Split-loaded plugins:**
 - `git.lua` — gitsigns + fugitive on the *later* tier; neogit/diffview/lazygit on `<leader>g*` keys (two `add()` calls).
 - `neo-tree.lua` — the neo-tree UI on `<leader>e*` keys; lsp-file-operations as a separate `lazy = true` spec that neo-tree's `config` loads after neo-tree (the plugin hooks neo-tree events, so it must not be a neo-tree dep). The LSP capabilities are advertised statically by `lua/core/lsp/init.lua`.
 - `obsidian.lua` — one spec, dual trigger: `ft` markdown-in-vault **or** `<leader>n*` keys.
+- `orgmode.lua` — one spec, dual trigger: `ft` org **or** the `<leader>oa`/`<leader>oc` keys.
 - `hlslens.lua` — one spec, dual trigger: `event` first `CmdlineEnter` **or** the search-motion keys.
 
 **Exceptions (not routed through the helper):**
@@ -100,15 +101,15 @@ Then alphabetically:
 - dial.lua — Increment/decrement augends & keymaps (vim.schedule).
 - git.lua — Git integration (split: gitsigns+fugitive vim.schedule, neogit/diffview/lazygit keymap `<leader>g*`).
 - guess-indent.lua — Auto-detect file indentation, sets buffer-local shiftwidth/expandtab (event: `BufReadPre`/`BufNewFile`).
-- herdr-splits.lua — herdr-splits.nvim seamless split/pane navigation and resizing (vim.schedule, guarded by `$HERDR_ENV`). Owns `<C-h/j/k/l>` and `<M-h/j/k/l>` inside herdr; the herdr half is installed separately (`herdr plugin install lmilojevicc/herdr-splits.nvim`) and bound in `~/.config/herdr/config.toml`.
+- herdr-splits.lua — herdr-splits.nvim seamless split/pane navigation and resizing (vim.schedule, guarded by `$HERDR_ENV`). Owns `<C-h/j/k/l>` and `<M-h/j/k/l>` inside herdr; `bootstrap` installs the herdr half (`herdr plugin install lmilojevicc/herdr-splits.nvim`) and bound in `~/.config/herdr/config.toml`.
 - hex.lua — Hex editing via xxd (keymap: `<leader>Tx`).
 - hlslens.lua — nvim-hlslens search-match lens; dual trigger (event: first `CmdlineEnter`, so `/` incsearch is covered, **or** the `n`/`N`/`*`/`#`/`g*`/`g#` keys). Owns those motions (a Lua wrapper that keeps `v:count1`, then `hlslens.start()`) and `<leader>l` for `:nohlsearch`.
 - mason.lua — Mason tool installer (event: first `BufReadPre`/`FileType`).
 - neo-tree.lua — File explorer (keymap: `<leader>e*`) + lsp-file-operations capabilities (later tier; split-loaded, see Lazy Loading Strategy).
 - neotest.lua — Test runner: Python, GTest, MacPyver YAML (keymap: `<leader>t*`).
 - nvim-mcp.lua — MCP server for AI assistant integration with Neovim (vim.schedule).
-- noice.lua_ — noice.nvim UI replacement (disabled, replaced by built-in ui2 in init.lua).
 - obsidian.lua — Obsidian note-taking (keymap: `<leader>n*` + FileType markdown in vault).
+- orgmode.lua — Org-mode with org-bullets and org-modern menus (FileType org + keymap: `<leader>oa` agenda, `<leader>oc` capture).
 - overseer.lua — Task runner and job management (keymap: `<leader>r*`; frecency picker and rerun-last via `lua/utils/overseer.lua`).
 - render-markdown.lua — Markdown rendering (FileType: markdown).
 - snacks.lua — snacks.nvim, image module only (eager: snacks starts the module on the first `BufReadPre`, so a `ft` trigger misses the first buffer). Renders images and ```` ```mermaid ```` fences inline through the kitty graphics protocol; needs `mmdc` and `magick` from `mise/conf.d/10-dev.toml`. In a container (`/.dockerenv`) it sets `SNACKS_SSH=1`, so snacks sends the image data and not a file path that Ghostty on the host cannot open.
@@ -127,18 +128,20 @@ Then alphabetically:
 - keymaps.lua — Loads `core.keymaps` after all plugins are configured.
 
 ### lua/core/
-- autocmds.lua — Global autocommands. Includes the Godot external-editor socket: in a cwd with `project.godot`, the first instance listens on `<project>/.godot/nvim.sock` (`VimEnter`/`DirChanged`). Also includes `follow_editable_links`: a buffer under `*/build/__editable__*` (the symlink tree of a strict editable install) is renamed to its real source file when it enters a window, and keeps the cursor. It renames instead of running `:edit`, because Neovim treats a link and its target as one buffer.
-- keymaps.lua — Global keymaps (non-LSP). Includes the session picker (`<leader>s`), system-clipboard paste (`<leader>P`), and the start screen (`<leader>h`). Loaded via `after/plugin/keymaps.lua`.
+- autocmds.lua — Global autocommands. Includes the Godot external-editor socket: in a cwd with `project.godot`, the first instance listens on `<project>/.godot/nvim.sock` (`VimEnter`/`DirChanged`). Also includes `follow_editable_links`: a buffer under `*/build/__editable__*` (the symlink tree of a strict editable install) is renamed to its real source file when it enters a window, and keeps the cursor. It renames instead of running `:edit`, because Neovim treats a link and its target as one buffer. The dynamic colorcolumn uses `b:colorcolumn_limit`, else the `line-length` of the nearest ruff config in a Python buffer, else 88.
+- keymaps.lua — Global keymaps (non-LSP). Includes the session picker (`<leader>s`), system-clipboard paste (`<leader>P`), and the start screen (`<leader>h`). The ish keys (`<leader>i*`, `<leader>fi`, `<leader>fa`) exist only when the ish pack is installed (`ish install`, `site/pack/ish`); the statusline and markdown `gf` also work without it. Loaded via `after/plugin/keymaps.lua`.
 - options.lua — Vim options.
 - winbar.lua — Winbar configuration.
-- lsp/init.lua — Server config merge + enable logic + attach autocmd setup.
+- lsp/init.lua — Enables every server in `lsp/*.lua`, sets the global toggle defaults, the attach autocmd, `:LspFixAll`, and the `.j2`/`.jinja2` file types.
 - lsp/keymaps.lua — Buffer-local LSP mappings: declarative keymap table (navigation, code actions, fix_all, formatting, diagnostics). Single source of truth for all LSP keymaps.
-- lsp/on_attach.lua — LspAttach handler (inlay hints, formatting toggles).
-- lsp/fix_all.lua — Deterministic FixAll + QuickFix-all pipeline (Ruff source.fixAll + typos-lsp quickfix + format). No keymaps (those live in lsp/keymaps.lua). Attaches via its own LspAttach autocmd from `fix_all.setup()`. **On-save defaults: both FixAll and format are OFF.** FixAll can be destructive (removes "unused" imports/vars; risky for C), so it is manual only (`<leader>cA` / `:LspFixAll`); format is manual (`<leader>cf`). Per-buffer on-save opt-in via `<leader>Ta` / `:LspFixAllToggle`; format-on-save toggled per session via `<leader>Tf`.
+- lsp/on_attach.lua — LspAttach handler (keymaps; inlay hints and on-type formatting when their global toggle is on).
+- lsp/fix_all.lua — Deterministic FixAll + QuickFix-all pipeline (Ruff source.fixAll + typos-lsp quickfix). Manual only (`<leader>cA` / `:LspFixAll`), because FixAll can be destructive (removes "unused" imports/vars; risky for C). No keymaps here (those live in lsp/keymaps.lua).
+- lsp/format.lua — Format a line, the changed hunks (gitsigns), a selection or the buffer, plus format-on-save (`BufWritePre`). **Format-on-save is ON by default and formats only the git-changed hunks**; a file without a git baseline is formatted whole. `<leader>Tf` toggles it for the buffer, `<leader>TF` globally.
 
 ### lsp/ (top-level, Neovim 0.11+ native LSP config)
 Server-specific overrides (one file per server):
-- bashls.lua, clangd.lua, jsonls.lua, lua_ls.lua, ruff.lua, rust_analyzer.lua, tinymist.lua, ty.lua, yamlls.lua
+- bashls.lua, clangd.lua, groovyls.lua, jinja_lsp.lua, jsonls.lua, lua_ls.lua, marksman.lua, ruff.lua, rust_analyzer.lua, tinymist.lua, ty.lua, typos_lsp.lua, yamlls.lua
+- macpyver.lua — MacPyver YAML specifications. The server comes from the project venv, not from mason (listed in `M.non_mason`).
 - gdscript.lua — GDScript, served by the running Godot editor over TCP port 6005. Not a mason package (listed in `M.non_mason`).
 - basedpyright.lua — Python refactoring only (typeCheckingMode=off, diagnostics disabled; ruff+ty handle linting/types).
 - basedpyright.lua and ty.lua — `before_init` passes the project venv from `utils.venv` (`python.pythonPath` and `ty.configuration.environment.python`). Neither server reads `$VIRTUAL_ENV`, and mise puts its own Python first on PATH.
@@ -147,6 +150,7 @@ Server-specific overrides (one file per server):
 - lazy.lua — Declarative lazy-loading helper over `vim.pack`. Single entry point `require('utils.lazy').add(spec)`; see Lazy Loading Strategy. Every `plugin/*.lua` routes through it (except the `undotree`/`worktree` exceptions noted there).
 - venv.lua — `find(start)`: the nearest venv at or above a directory (`.venv.devcontainer` before `.venv` in a container, the same order as `zshrc.d/40-venv.zsh`), else `$VIRTUAL_ENV`. Pure module, used by `lsp/basedpyright.lua` and `lsp/ty.lua`.
 - picker.lua — Library of fzf-lua picker functions (files, grep, LSP, zoxide, sessions). Session pickers show `display_name  /decoded/path` format. Pure module, no setup side-effects.
+- todo.lua — Checkbox cycling and section moves for todo.md files (used by `plugin/obsidian.lua`).
 - worktree.lua — Git worktree utilities (setup called from `plugin/worktree.lua`).
 - overseer.lua — Overseer helpers for `plugin/overseer.lua`: `run()` is the `<leader>rr` template picker, sorted by frecency per working directory; `rerun_last()` (`<leader>rl`) restarts the newest task of the session, or runs the last-used template when the session has no task. Run counts and times are kept in `stdpath('state')/overseer-frecency.json`; entries unused for 90 days are pruned.
 - bitbucket/ — Bitbucket Data Center review client (setup called from `plugin/bitbucket.lua`): `config.lua` (endpoint, project, repo and token resolution out of `git config`, plus `is_bitbucket()` detection), `api.lua` (async curl over REST API 1.0, paging, error text), `pr.lua` (pull request resolution, diff line classification, comment transport), `anchor.lua` (buffer position to comment anchor; diffview windows are exact, plain buffers are refused on drift unless forced), `ui.lua` (composer and thread reader in a float, split or vsplit — both markdown buffers, so render-markdown attaches; inline threads as extmarks), `init.lua` (commands and keymaps).
@@ -166,9 +170,8 @@ Only config-returning modules remain (loaded by plugin/ files):
 - `lua/core/lsp/init.lua` handles server enable logic and attach autocmd.
 - on_attach.lua sets:
   - Buffer keymaps via `lua/core/lsp/keymaps.lua`
-  - Inlay hints (if server supports)
-  - Omnifunc
-  - `:LspOnTypeFormatToggle` and `:LspFormatOnSaveToggle` buffer commands
+  - Inlay hints and on-type formatting, if the server supports them and `vim.g.inlay_hints_enabled` / `vim.g.on_type_formatting_enabled` is true (both are false by default)
+- `lua/core/lsp/format.lua` formats the changed hunks on save (`vim.g.format_on_save`, true by default).
 
 ## Keymap Strategy
 
@@ -188,10 +191,11 @@ Only config-returning modules remain (loaded by plugin/ files):
 | `<leader>f` | find     |
 | `<leader>g` | git      |
 | `<leader>gc` | review (bitbucket) — registered by `utils.bitbucket` on activation, not here, so it stays hidden outside a Bitbucket checkout |
+| `<leader>i` | ish (this machine) |
+| `<leader>ir` | ish (server) |
 | `<leader>n` | notes    |
 | `<leader>o` | org      |
 | `<leader>a` | ai       |
-| `<leader>p` | pi       |
 | `<leader>r` | run      |
 | `<leader>t` | tests    |
 | `<leader>T` | toggles  |
@@ -225,8 +229,8 @@ When adding a plugin that introduces a new `<leader>` prefix, register the group
 Add a new plugin: `plugin/<name>.lua` (see `add-plugin` skill)
 Remove a plugin: delete `plugin/<name>.lua` + cleanup (see `remove-plugin` skill)
 Add server override: `lsp/<server>.lua`
-Toggle on-type formatting: `:LspOnTypeFormatToggle`
-Toggle format on save: `:LspFormatOnSaveToggle`
+Toggle on-type formatting: `<leader>To` (buffer)
+Toggle format on save: `<leader>Tf` (buffer), `<leader>TF` (global)
 
 ## What This Document Is Not
 

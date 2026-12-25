@@ -28,6 +28,9 @@ require('utils.lazy').add({
       )
       vim.api.nvim_set_hl(0, 'BlinkCmpMenuBorder', { bg = 'NONE', fg = Pmenu.fg })
 
+      -- The path in the winbar (lua/core/winbar.lua).
+      vim.api.nvim_set_hl(0, 'WinbarPath', { fg = '#928374' })
+
       -- Gitsigns links its word-level *Inline groups to TermCursor, which here
       -- is bg=<fg color> with no fg -> beige-on-beige, unreadable in the
       -- preview_hunk float (<leader>gh). Redefine as a bright diff-color bg

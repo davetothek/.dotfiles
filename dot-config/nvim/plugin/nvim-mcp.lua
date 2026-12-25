@@ -76,6 +76,14 @@ require('utils.lazy').add({
     end
   end,
   config = function()
+    -- The PackChanged handler registers too late to see the first install.
+    if
+      vim.fn.executable(vim.fn.expand('~/.local/bin/nvim-mcp')) == 0
+      and vim.fn.executable('cargo') == 1
+    then
+      build_server(vim.fn.stdpath('data') .. '/site/pack/core/opt/nvim-mcp')
+    end
+
     local pipe = socket_path()
     if not pipe then
       vim.notify('nvim-mcp: the project path is too long for a socket name', vim.log.levels.WARN)

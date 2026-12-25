@@ -16,8 +16,17 @@ do
   local run = vim.env.XDG_RUNTIME_DIR
   if uid and (run == nil or run == '' or vim.fn.filewritable(run) ~= 2) then
     local dir = string.format('%s/xdg-runtime-%d', vim.env.TMPDIR or '/tmp', uid)
-    vim.fn.mkdir(dir, 'p', tonumber('700', 8))
-    vim.env.XDG_RUNTIME_DIR = dir
+    local mode = tonumber('700', 8)
+    pcall(vim.fn.mkdir, dir, 'p', mode)
+    -- /tmp is shared, so another user can own the path. Use only a real
+    -- directory that this user owns, and set its mode. An unset variable makes
+    -- Neovim choose its own directory.
+    local stat = vim.uv.fs_lstat(dir)
+    local safe = stat
+      and stat.type == 'directory'
+      and stat.uid == uid
+      and vim.uv.fs_chmod(dir, mode)
+    vim.env.XDG_RUNTIME_DIR = safe and dir or nil
   end
 end
 

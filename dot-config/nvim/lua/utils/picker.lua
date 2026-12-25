@@ -53,6 +53,10 @@ function M.diagnostics(opts)
   require('fzf-lua').diagnostics_document(opts)
 end
 
+function M.diagnostics_workspace(opts)
+  require('fzf-lua').diagnostics_workspace(opts)
+end
+
 -- Semantic search, backed by the ish index rather than by the files.
 function M.ish(opts)
   require('utils.ish').search(opts)
@@ -269,8 +273,7 @@ local function session_display_list(names, detected)
 end
 
 --- Unified session picker: enter=open, ctrl-s=save, ctrl-x=delete.
---- "Open" writes the current session, changes cwd, and restarts nvim
---- so VimEnter auto-restores the target session cleanly.
+--- "Open" reads the selected session into the running nvim.
 function M.sessions()
   local sessions = require('mini.sessions')
   local h = _G._session_helpers

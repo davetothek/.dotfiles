@@ -2,8 +2,8 @@
 -- gf on a file:// link opens the target in Neovim at its #L<line> or
 -- #L<start>-<end> anchor. On a footnote reference ([^n]) gf follows the file:// link in the
 -- footnote definition. Any other link of an ish answer, such as an https
--- link to a published tree, goes to utils.ish_link. Elsewhere gf keeps its
--- default behaviour.
+-- link to a published tree, goes to utils.ish_link, if the ish pack is installed.
+-- Elsewhere gf keeps its default behaviour.
 
 -- Return the file:// URI under the cursor column on the line, or nil.
 local function uri_at(line, col)
@@ -76,7 +76,12 @@ vim.keymap.set('n', 'gf', function()
   if uri then
     open_uri(uri)
   else
-    require('utils.ish_link').follow()
+    local ok, ish_link = pcall(require, 'utils.ish_link')
+    if ok then
+      ish_link.follow()
+    else
+      vim.api.nvim_feedkeys('gf', 'n', false)
+    end
   end
 end, { buffer = true, desc = 'Open a link, a footnote target, or a file' })
 

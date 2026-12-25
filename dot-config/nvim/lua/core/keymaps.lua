@@ -9,9 +9,7 @@ local map = vim.keymap.set
 -- ---------------------------------------------------------------------
 -- Editing
 -- ---------------------------------------------------------------------
--- Paste from system clipboard. Uses <leader>P to avoid colliding with the
--- <leader>p* "pi" prefix (a bare <leader>p map would delay every paste by
--- timeoutlen and pollute the which-key pi group).
+-- Paste from system clipboard.
 map({ 'n', 'x' }, '<leader>P', '"+p', { desc = 'Paste from system clipboard' })
 
 -- Move lines / selections
@@ -72,59 +70,14 @@ end
 
 map('n', '<leader>ff', pick('files'), { desc = 'Files' })
 map('n', '<leader>fg', pick('live_grep'), { desc = 'Live Grep' })
-map('n', '<leader>fi', pick('ish'), { desc = 'Semantic search (ish)' })
-map('n', '<leader>fa', function() require('utils.ish_ask').ask() end,
-    { desc = 'Ask ish a question' })
 map('n', '<leader>fb', pick('buffers'), { desc = 'Buffers' })
 map('n', '<leader>fh', pick('help_tags'), { desc = 'Help Tags' })
 map('n', '<leader>fo', pick('oldfiles'), { desc = 'Old Files' })
 map('n', '<leader>fw', pick('grep_cword'), { desc = 'Grep CWORD' })
 map('v', '<leader>fw', pick('grep_visual'), { desc = 'Grep selection' })
-
--- ---------------------------------------------------------------------
--- ish: <leader>i reads the index of this machine, <leader>ir the server
--- ---------------------------------------------------------------------
-local function ish_search(source, types)
-  return function()
-    local ish = require('utils.ish')
-    if types then
-      ish.search_type(types, { source = source })
-    else
-      ish.search({ source = source })
-    end
-  end
-end
-
-local function ish_ask(source)
-  return function()
-    require('utils.ish_ask').ask(nil, { source = source })
-  end
-end
-
-for _, side in ipairs({
-  { prefix = '<leader>i', source = 'local', name = '' },
-  { prefix = '<leader>ir', source = 'remote', name = ' on the server' },
-}) do
-  local p, s, n = side.prefix, side.source, side.name
-  map('n', p .. 'i', ish_search(s), { desc = 'Search' .. n })
-  map('n', p .. 'c', ish_search(s, { 'code' }), { desc = 'Search code' .. n })
-  map('n', p .. 'd', ish_search(s, { 'doc' }), { desc = 'Search docs' .. n })
-  map('n', p .. 't', ish_search(s, { 'test' }), { desc = 'Search tests' .. n })
-  map('n', p .. 'a', ish_ask(s), { desc = 'Ask a question' .. n })
-end
-
-map('n', '<leader>ih', function()
-  require('utils.ish').search_here({ source = 'local' })
-end, { desc = 'Search below this file' })
-map('n', '<leader>ix', function()
-  require('utils.ish').index()
-end, { desc = 'Build or refresh the index' })
-map('n', '<leader>io', function()
-  require('utils.ish_link').follow()
-end, { desc = 'Open the link under the cursor' })
 map('n', '<leader>fj', pick('jumplist'), { desc = 'Jumplist' })
 map('n', '<leader>fd', pick('diagnostics'), { desc = 'Diagnostics (buffer)' })
-map('n', '<leader>fD', pick('diagnostics', { bufnr = nil }), { desc = 'Diagnostics (workspace)' })
+map('n', '<leader>fD', pick('diagnostics_workspace'), { desc = 'Diagnostics (workspace)' })
 map('n', '<leader>fz', pick('zoxide'), { desc = 'Zoxide' })
 map('n', '<leader>fr', pick('lsp_references'), { desc = 'References (LSP)' })
 map('n', '<leader>fs', pick('lsp_document_symbols'), { desc = 'Symbols (document)' })
@@ -134,6 +87,56 @@ map('n', '<leader>fk', pick('keymaps'), { desc = 'Keymaps' })
 map('n', '<leader>fc', pick('commands'), { desc = 'Commands' })
 map('n', '<leader>fm', pick('marks'), { desc = 'Marks' })
 map('n', '<leader><leader>', pick('resume'), { desc = 'Resume last picker' })
+
+-- ---------------------------------------------------------------------
+-- ish: <leader>i reads the index of this machine, <leader>ir the server.
+-- `ish install` adds the pack. Without it these keys have no maps.
+-- ---------------------------------------------------------------------
+if #vim.api.nvim_get_runtime_file('lua/utils/ish.lua', false) > 0 then
+  map('n', '<leader>fi', pick('ish'), { desc = 'Semantic search (ish)' })
+  map('n', '<leader>fa', function()
+    require('utils.ish_ask').ask()
+  end, { desc = 'Ask ish a question' })
+
+  local function ish_search(source, types)
+    return function()
+      local ish = require('utils.ish')
+      if types then
+        ish.search_type(types, { source = source })
+      else
+        ish.search({ source = source })
+      end
+    end
+  end
+
+  local function ish_ask(source)
+    return function()
+      require('utils.ish_ask').ask(nil, { source = source })
+    end
+  end
+
+  for _, side in ipairs({
+    { prefix = '<leader>i', source = 'local', name = '' },
+    { prefix = '<leader>ir', source = 'remote', name = ' on the server' },
+  }) do
+    local p, s, n = side.prefix, side.source, side.name
+    map('n', p .. 'i', ish_search(s), { desc = 'Search' .. n })
+    map('n', p .. 'c', ish_search(s, { 'code' }), { desc = 'Search code' .. n })
+    map('n', p .. 'd', ish_search(s, { 'doc' }), { desc = 'Search docs' .. n })
+    map('n', p .. 't', ish_search(s, { 'test' }), { desc = 'Search tests' .. n })
+    map('n', p .. 'a', ish_ask(s), { desc = 'Ask a question' .. n })
+  end
+
+  map('n', '<leader>ih', function()
+    require('utils.ish').search_here({ source = 'local' })
+  end, { desc = 'Search below this file' })
+  map('n', '<leader>ix', function()
+    require('utils.ish').index()
+  end, { desc = 'Build or refresh the index' })
+  map('n', '<leader>io', function()
+    require('utils.ish_link').follow()
+  end, { desc = 'Open the link under the cursor' })
+end
 
 -- ---------------------------------------------------------------------
 -- UI / sessions

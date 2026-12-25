@@ -3,7 +3,6 @@
 -- --------------------------------------------------------------------
 -- Winbar
 -- --------------------------------------------------------------------
-vim.api.nvim_set_hl(0, 'WinbarPath', { fg = '#928374' })
 
 local function get_winbar_str(winid)
   local current_buf = vim.api.nvim_win_get_buf(winid)

@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: MIT
--- neotest: test runner (Python, GTest). Keymap-triggered (<leader>t*).
+-- neotest: test runner (Python, GTest, MacPyver YAML). Keymap-triggered (<leader>t*).
 
 require('utils.lazy').add({
   src = 'https://github.com/nvim-neotest/neotest',
@@ -31,6 +31,8 @@ require('utils.lazy').add({
         end,
       },
       adapters = {
+        -- MacPyver YAML specifications, through the MacPyver pytest plugin.
+        require('plugins.neotest.macpyver'),
         (function()
           local ok, gtest = pcall(require, 'neotest-gtest')
           if ok then
@@ -60,6 +62,10 @@ require('utils.lazy').add({
           end,
         }),
       },
+      consumers = {
+        -- Live output of a MacPyver run in the bottom split (<leader>to).
+        live = require('plugins.neotest.live'),
+      },
       status = { virtual_text = false, signs = true },
       output = { open_on_run = true },
       output_panel = { open = 'botright split | resize 15' },
@@ -73,13 +79,6 @@ require('utils.lazy').add({
       strategies = {
         integrated = { width = 180, height = 40 },
       },
-    })
-
-    vim.api.nvim_create_autocmd('User', {
-      pattern = 'NeotestRunStarted',
-      callback = function()
-        require('neotest').output_panel.open()
-      end,
     })
 
     -- Auto-watch test files
@@ -138,9 +137,16 @@ require('utils.lazy').add({
     {
       '<leader>to',
       function()
-        require('neotest').output_panel.open()
+        require('neotest').live.toggle()
       end,
-      desc = 'Neotest: Open output panel',
+      desc = 'Neotest: Toggle output (live for MacPyver, else panel)',
+    },
+    {
+      '<leader>tA',
+      function()
+        require('neotest').run.attach()
+      end,
+      desc = 'Neotest: Attach to nearest run (live output)',
     },
   },
 })

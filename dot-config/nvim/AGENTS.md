@@ -105,7 +105,7 @@ Then alphabetically:
 - hlslens.lua — nvim-hlslens search-match lens; dual trigger (event: first `CmdlineEnter`, so `/` incsearch is covered, **or** the `n`/`N`/`*`/`#`/`g*`/`g#` keys). Owns those motions (a Lua wrapper that keeps `v:count1`, then `hlslens.start()`) and `<leader>l` for `:nohlsearch`.
 - mason.lua — Mason tool installer (event: first `BufReadPre`/`FileType`).
 - neo-tree.lua — File explorer (keymap: `<leader>e*`) + lsp-file-operations capabilities (later tier; split-loaded, see Lazy Loading Strategy).
-- neotest.lua — Test runner: Python, GTest (keymap: `<leader>t*`).
+- neotest.lua — Test runner: Python, GTest, MacPyver YAML (keymap: `<leader>t*`).
 - nvim-mcp.lua — MCP server for AI assistant integration with Neovim (vim.schedule).
 - noice.lua_ — noice.nvim UI replacement (disabled, replaced by built-in ui2 in init.lua).
 - obsidian.lua — Obsidian note-taking (keymap: `<leader>n*` + FileType markdown in vault).
@@ -157,6 +157,8 @@ Only config-returning modules remain (loaded by plugin/ files):
   - **starter.lua** — Items are lazily evaluated at render time (not module load). Recent files are named `filename (dir)` so typing the filename selects them; the cwd and global sections are disjoint. Opening a recent file `:cd`s to its nearest project root per `vim.g.root_markers` (set in core/options.lua; nearest ancestor with *any* marker wins) — but never moves cwd *up* out of a deliberate subdir launch; outside-cwd files with no marker fall back to their own directory.
   - **sessions.lua** — mini.sessions config with path-encoded session naming (`/` → `%`), display name metadata via `~/.local/share/nvim/session_meta.json`, VimEnter auto-restore (`nested = true`), `post_read` hook for plugin re-attachment, and `_G._session_helpers` global for cross-module access.
 - neotest/auto.lua — Auto-watch test file logic (loaded by `plugin/neotest.lua`).
+- neotest/live.lua — neotest consumer: streams the output of a running MacPyver spec (`output_stream()` of the integrated strategy) into a terminal buffer in a bottom split; `<leader>to` toggles it and falls back to the output panel (loaded by `plugin/neotest.lua`).
+- neotest/macpyver.lua — neotest adapter for MacPyver YAML specifications: treesitter finds the cases, pytest runs the file with the MacPyver plugin, the JUnit XML gives the results (loaded by `plugin/neotest.lua`). `stdpath('data')/macpyver-spec-dirs` (machine-local, one path fragment per line) limits the folders that it searches.
 
 ## LSP Configuration Model
 

@@ -61,3 +61,6 @@ dot-local/share/typst/packages/**/*.pdf
 # spec-interview artifacts — working documents for one task, not durable config.
 spec.md
 tasks.md
+
+# OpenLogi puts an empty lock file next to the config that it saves.
+dot-config/openlogi##exe.openlogi/config.toml.lock

@@ -6,6 +6,11 @@
 # the name, this also works for non-floating windows.
 floating_modifier $mod normal
 
+# The button under the wheel of the MX Master 4 holds $mod. OpenLogi cannot hold
+# a modifier alone, so it also taps F18 (XF86Launch9). This line keeps that key
+# away from the focused window.
+bindsym $mod+XF86Launch9 nop
+
 #
 # Basics
 #

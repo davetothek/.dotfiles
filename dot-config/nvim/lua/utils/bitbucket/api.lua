@@ -37,6 +37,9 @@ local function error_message(status, decoded, raw)
     local first = decoded.errors[1]
     return first.message or first.exceptionName or raw
   end
+  if status >= 300 and status < 400 then
+    return 'unexpected redirect: check the endpoint and the credentials'
+  end
   if status == 401 then
     return 'unauthorized: the HTTP access token is rejected or expired'
   end
@@ -89,7 +92,9 @@ function M.request(method, path, opts, cb)
 
   vim.system(args, { text = true, stdin = body }, function(res)
     vim.schedule(function()
-      if res.code ~= 0 and (res.stdout or '') == '' then
+      -- curl prints the -w status line even when the connection fails, so only
+      -- the exit code tells a failure apart.
+      if res.code ~= 0 then
         return cb(nil, ('curl failed (exit %d): %s'):format(res.code, vim.trim(res.stderr or '')))
       end
 
@@ -100,13 +105,18 @@ function M.request(method, path, opts, cb)
       status = tonumber(status)
 
       local decoded
-      if vim.trim(payload) ~= '' then
+      local has_body = vim.trim(payload) ~= ''
+      if has_body then
         local ok, value = pcall(vim.json.decode, payload, { luanil = { object = true } })
         decoded = ok and value or nil
       end
 
-      if status >= 400 then
+      if status < 200 or status > 299 then
         return cb(nil, ('HTTP %d: %s'):format(status, error_message(status, decoded, payload)))
+      end
+      -- A login page or a proxy page can come back with status 200.
+      if has_body and type(decoded) ~= 'table' then
+        return cb(nil, ('HTTP %d: the response is not JSON'):format(status))
       end
       cb(decoded or {}, nil)
     end)

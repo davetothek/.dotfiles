@@ -8,7 +8,9 @@
 -- ssh remote through `git config bitbucket.url <https://host/context>` or an
 -- `insteadOf` rewrite. Credentials come from $BITBUCKET_TOKEN, from `token_file`,
 -- from `git credential fill` (so ~/.git-credentials and every other credential
--- helper works), or from a prompt on first use.
+-- helper works), or from a prompt on first use. A token from $BITBUCKET_TOKEN or
+-- `token_file` goes only to the endpoint that $BITBUCKET_URL, `url` or
+-- `git config bitbucket.url` names.
 require('utils.bitbucket').setup({
   -- hosts = { 'bitbucket%.example%.com' },
   -- token_file = '~/.config/bitbucket/token',

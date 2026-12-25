@@ -53,7 +53,9 @@ local defaults = {
 
 M.opts = vim.deepcopy(defaults)
 
-local auth_cache = nil
+-- Authorization headers, keyed by endpoint base, so one server never receives the
+-- credentials of another.
+local auth_cache = {}
 local git_cache = {}
 local location_cache = {}
 
@@ -287,6 +289,21 @@ local function token_header(token)
   return 'Bearer ' .. token
 end
 
+local function same_base(a, b)
+  return a ~= nil and (a:gsub('/+$', '')):lower() == b:lower()
+end
+
+--- Whether a configured token may go to this endpoint. A token names no host, and
+--- the endpoint can come from any remote with a /scm/ path. So the user has to
+--- name the exact endpoint: opts.url, $BITBUCKET_URL, or `git config bitbucket.url`.
+--- A `hosts` pattern is no proof, because it can match any part of a URL.
+local function token_allowed(location)
+  local named = first(git_config(location.root)['bitbucket.url'])
+  return same_base(M.opts.url, location.base)
+    or same_base(vim.env[M.opts.url_env], location.base)
+    or same_base(named, location.base)
+end
+
 --- Value of the Authorization header, and where it came from.
 --- @param opts table|nil { prompt } set prompt=false to fail instead of asking
 ---   for a token, for a path that no keypress started
@@ -294,8 +311,20 @@ end
 --- @return string|nil error
 function M.auth(opts)
   opts = opts or {}
-  if auth_cache then
-    return auth_cache
+  local location, location_err = M.location()
+  if not location then
+    return nil, location_err
+  end
+  local base = location.base
+  local cached = auth_cache[base]
+  if cached then
+    M.auth_source = cached.source
+    return cached.header
+  end
+  local function remember(header, source)
+    auth_cache[base] = { header = header, source = source }
+    M.auth_source = source
+    return header
   end
 
   local token = M.opts.token
@@ -317,37 +346,50 @@ function M.auth(opts)
     end
   end
 
+  local withheld = false
   if token and token ~= '' then
-    auth_cache, M.auth_source = token_header(token), source
-    return auth_cache
+    if token_allowed(location) then
+      return remember(token_header(token), source)
+    end
+    withheld = true
   end
 
   if M.opts.use_git_credential then
     local credential = git_credential()
     if credential then
-      auth_cache = basic(credential.username, credential.password)
-      M.auth_source = ('git credential (%s)'):format(credential.username or 'no user name')
-      return auth_cache
+      return remember(
+        basic(credential.username, credential.password),
+        ('git credential (%s)'):format(credential.username or 'no user name')
+      )
     end
   end
 
   local no_credentials = ('no credentials: set $%s, opts.token_file, or store them with `git credential approve`'):format(
     M.opts.token_env
   )
+  if withheld then
+    no_credentials = ('the token from %s is not sent to %s: set $%s or `git config bitbucket.url` to that address to allow it'):format(
+      source,
+      base,
+      M.opts.url_env
+    )
+  end
   if opts.prompt == false then
     return nil, no_credentials
   end
-  token = vim.trim(vim.fn.inputsecret('Bitbucket HTTP access token: '))
+  if withheld then
+    vim.notify('Bitbucket: ' .. no_credentials, vim.log.levels.WARN)
+  end
+  token = vim.trim(vim.fn.inputsecret(('HTTP access token for %s: '):format(base)))
   if token == '' then
     return nil, no_credentials
   end
-  auth_cache, M.auth_source = token_header(token), 'prompt'
-  return auth_cache
+  return remember(token_header(token), 'prompt')
 end
 
 --- Forget the cached credentials, so the next request resolves them again.
 function M.forget_token()
-  auth_cache = nil
+  auth_cache = {}
   M.auth_source = nil
 end
 

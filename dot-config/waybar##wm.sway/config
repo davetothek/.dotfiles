@@ -51,6 +51,7 @@
       "memory",
       "battery",
       "custom/idle-apps",
+      "custom/mirror",
       "custom/mako",
       "tray"
     ]
@@ -242,6 +243,16 @@
   },
 
   // ── Do Not Disturb (mako) ─────────────────────────────────────────────────
+  "custom/mirror": {
+    "format": "{}",
+    "return-type": "json",
+    "interval": 5,
+    "signal": 12,
+    "exec": "$HOME/.config/waybar/mirror.sh",
+    "on-click": "$HOME/.config/waybar/mirror.sh toggle; sleep 0.5; pkill -RTMIN+12 waybar",
+    "on-click-right": "$HOME/.config/waybar/mirror.sh pick; sleep 0.5; pkill -RTMIN+12 waybar"
+  },
+
   "custom/mako": {
     "format": " {} ",
     "return-type": "json",

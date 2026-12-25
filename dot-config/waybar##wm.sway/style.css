@@ -66,6 +66,7 @@ window#waybar {
 #custom-backlight,
 #custom-backlight-mode,
 #custom-gammastep,
+#custom-mirror,
 #custom-mako,
 #idle_inhibitor,
 #temperature,
@@ -98,6 +99,7 @@ window#waybar {
 #custom-media:hover,
 #idle_inhibitor:hover,
 #custom-gammastep:hover,
+#custom-mirror:hover,
 #custom-mako:hover,
 #custom-backlight-mode:hover  { background: @bg_hl; color: @fg; }
 
@@ -211,6 +213,8 @@ window#waybar {
 #custom-gammastep.on         { color: @fg; }
 #idle_inhibitor  { color: @fg_dim; padding: 0 5px; }
 #idle_inhibitor.activated { color: @fg; }
+#custom-mirror   { color: @fg_dim; padding: 0 5px; }
+#custom-mirror.on { color: @fg; }
 #custom-mako     { color: @fg_dim; padding: 0 5px; }
 #custom-idle-apps { color: @yellow; padding: 0 5px; }
 #custom-mako.on  { color: @fg; }

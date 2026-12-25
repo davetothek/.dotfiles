@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Copyright David Kristiansen
+#
+# Show or hide the ish window, for a key of sway, as the other scratchpads do.
+#
+# A window of ish lives in the scratchpad: the first press starts one on
+# the tree it showed last, and each press after shows or hides it. The
+# window keeps the trees it opened in its state file, newest first.
+# With none, open the ish repository. sway starts a command without the
+# PATH of the shell, so put ~/.local/bin, where ish is, and the shims of
+# mise, where claude is, on it first.
+
+set -euo pipefail
+
+# The window, by the title ish gives it, as the rules of sway match it.
+match='[app_id="python3" title="^ish — "]'
+
+running() {
+    swaymsg -t get_tree | python3 -c '
+import json, re, sys
+def walk(node):
+    yield node
+    for child in node.get("nodes", []) + node.get("floating_nodes", []):
+        yield from walk(child)
+found = any(
+    n.get("app_id") == "python3" and re.match("ish — ", n.get("name") or "")
+    for n in walk(json.load(sys.stdin))
+)
+sys.exit(0 if found else 1)
+'
+}
+
+# Show or hide the window. A window that a rule never moved to the
+# scratchpad, such as one started before it, goes there now, hidden.
+toggle() {
+    swaymsg "$match scratchpad show" >/dev/null 2>&1 ||
+        swaymsg "$match move scratchpad" >/dev/null
+}
+
+if running; then
+    toggle
+    exit 0
+fi
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}/ish/gui.json"
+fallback="$HOME/src/20.priv/interactive-semantic-hunt"
+
+export PATH="$HOME/.local/bin:${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims:$PATH"
+
+tree=$(python3 -c '
+import json, sys
+try:
+    trees = json.load(open(sys.argv[1])).get("trees") or []
+except (OSError, ValueError):
+    trees = []
+print(trees[0] if trees else "")
+' "$state")
+[[ -d $tree ]] || tree=$fallback
+
+setsid ish gui "$tree" >/dev/null 2>&1 &
+
+# The window takes a few seconds to draw. Show it once it maps.
+for _ in $(seq 60); do
+    if running; then
+        toggle
+        exit 0
+    fi
+    sleep 0.25
+done

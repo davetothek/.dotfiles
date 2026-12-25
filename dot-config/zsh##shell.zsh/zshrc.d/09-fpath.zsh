@@ -8,4 +8,7 @@ if [[ ! -d "$_custom_completion_dir" ]]; then
 fi
 fpath=("$_custom_completion_dir" $fpath)
 
+# Completions that tools install for the user, such as ish
+fpath=("${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions" $fpath)
+
 # vim: set ft=zsh ts=2 sw=2:

@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Copyright David Kristiansen
+#
+# Open FILE at LINE in Neovim, for `ish gui`:
+#   editor = "ish-edit {file} {line}"   in ~/.config/ish/config.toml
+#
+# Send the file to the running Neovim whose working directory holds it,
+# the deepest one when several do. A Neovim in $HOME or / holds every file
+# and may have no window, so it never takes one. A Neovim in a tmux session
+# with no client has no window either. With no such Neovim, open a new one
+# in ghostty, in a new tmux session, at the git root of the file,
+# so that Neovim takes the next file of the repository.
+
+set -euo pipefail
+
+file=$(realpath -- "$1")
+line="${2:-1}"
+# The terminal, split into words on purpose, such as "ghostty" or "echo".
+# shellcheck disable=SC2206
+TERMINAL_CMD=(${ISH_EDIT_TERMINAL:-ghostty})
+
+# Return 0 when the Neovim at socket $1 can be on a screen: it runs outside
+# tmux, or a client is attached to a session that holds its pane.
+on_screen() {
+    local server pane
+    # shellcheck disable=SC2016
+    server=$(timeout 1 nvim --server "$1" --remote-expr '$TMUX' 2>/dev/null) || return 1
+    [[ -n $server ]] || return 0
+    # shellcheck disable=SC2016
+    pane=$(timeout 1 nvim --server "$1" --remote-expr '$TMUX_PANE' 2>/dev/null) || return 1
+    timeout 1 tmux -S "${server%%,*}" list-panes -a \
+        -F '#{pane_id} #{session_attached}' 2>/dev/null |
+        awk -v pane="$pane" '$1 == pane && $2 > 0 { seen = 1 } END { exit !seen }'
+}
+
+best="" best_len=0
+for sock in "${XDG_RUNTIME_DIR:-/tmp}"/nvim.*.0 "${TMPDIR:-/tmp}"/nvim.*/*/nvim.*.0; do
+    [[ -S $sock ]] || continue
+    cwd=$(timeout 1 nvim --server "$sock" --remote-expr 'getcwd()' 2>/dev/null) || continue
+    [[ -n $cwd && $cwd != "$HOME" && $cwd != / ]] || continue
+    if [[ $file == "$cwd"/* && ${#cwd} -gt $best_len ]] && on_screen "$sock"; then
+        best=$sock best_len=${#cwd}
+    fi
+done
+
+if [[ -n $best ]]; then
+    quoted=${file//\'/\'\'}
+    exec nvim --server "$best" --remote-send \
+        "<C-\\><C-N>:execute 'edit +$line ' .. fnameescape('$quoted')<CR>"
+fi
+
+dir=$(git -C "$(dirname -- "$file")" rev-parse --show-toplevel 2>/dev/null ||
+    dirname -- "$file")
+exec "${TERMINAL_CMD[@]}" --working-directory="$dir" \
+    -e tmux new-session -c "$dir" nvim "+$line" "$file"

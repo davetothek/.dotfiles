@@ -24,6 +24,9 @@ for_window {
     # Utilities
     [app_id="com.gabm.satty"] floating enable, resize set 75 ppt 75 ppt, move position center
     [app_id="openlogi-action-ring"] floating enable, border pixel 0, move position cursor
+    # ish gui: pywebview gives the window the app_id of the interpreter,
+    # so the title tells it apart.
+    [app_id="python3" title="^ish — "] floating enable, resize set 75 ppt 80 ppt, move position center
     [app_id="gnome-calculator"] floating enable
     [title="Calculator"] floating enable
     [title="Color Picker"] floating enable

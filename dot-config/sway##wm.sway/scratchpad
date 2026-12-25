@@ -34,6 +34,10 @@ bindsym $mod+bracketleft [instance="crx__hijngppadlmpfgmhgphggfinhcbebdem"] scra
 for_window [instance="crx__cadlkienfkclaiaibeoongdcgmdikeeg"] move scratchpad
 bindsym $mod+bracketright exec $XDG_BIN_HOME/llm.sh
 
+# ish (semantic search). ish-open starts the window on the tree it showed
+# last, and toggles it after. The float and size rule is in window_rules.
+for_window [app_id="python3" title="^ish — "] move scratchpad
+bindsym $mod+i exec $XDG_BIN_HOME/ish-open
 
 # VSCode floats in the scratchpad at 90% of the output. A floating window
 # keeps its size when a tiled border moves, so a drag does not wait for it

@@ -56,7 +56,6 @@ shell-integration-features = no-cursor,title,ssh-env,ssh-terminfo
 # Splits
 keybind = ctrl+enter=new_split:down
 keybind = ctrl+shift+enter=new_split:right
-keybind = ctrl+w=close_surface
 
 # Clipboard (works on X11/Wayland/mac; keep tmux OSC52 for remote)
 # clipboard-write=allow lets remote apps/tmux set the local clipboard via OSC 52.

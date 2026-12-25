@@ -4,7 +4,6 @@
 require('utils.lazy').add({
   src = 'https://github.com/mfussenegger/nvim-dap',
   deps = {
-    'https://github.com/Joakker/lua-json5',
     'https://github.com/mfussenegger/nvim-dap-python',
     'https://github.com/igorlfs/nvim-dap-view',
   },
@@ -26,50 +25,7 @@ require('utils.lazy').add({
 
     require('dap-python').setup(python_host)
 
-    -- launch.json loader (silent, relaxed JSON)
-    local function read_file(path)
-      local fd = vim.uv.fs_open(path, 'r', 438)
-      if not fd then
-        return nil
-      end
-      local st = vim.uv.fs_fstat(fd)
-      local data = vim.uv.fs_read(fd, st.size, 0)
-      vim.uv.fs_close(fd)
-      return data
-    end
-
-    local function load_launchjs(path, adapters)
-      local file = path or (vim.fn.getcwd() .. '/.vscode/launch.json')
-      if not vim.uv.fs_stat(file) then
-        return
-      end
-      local raw = read_file(file)
-      if not raw then
-        return
-      end
-      local ok, cfg = pcall(require('json5').parse, raw)
-      if not ok or type(cfg) ~= 'table' then
-        return
-      end
-
-      adapters = adapters or { python = { 'python' } }
-      local confs = cfg.configurations or {}
-      for _, c in ipairs(confs) do
-        if type(c) == 'table' and c.type then
-          local langs = adapters[c.type]
-          if langs then
-            for _, lang in ipairs(langs) do
-              dap.configurations[lang] = dap.configurations[lang] or {}
-              table.insert(dap.configurations[lang], c)
-            end
-          end
-        end
-      end
-    end
-
-    load_launchjs(nil, { python = { 'python' } })
-
-    -- Default configs
+    -- Default configs. nvim-dap adds the entries of .vscode/launch.json itself.
     dap.configurations.python = {
       {
         type = 'python',

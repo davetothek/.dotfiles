@@ -57,6 +57,14 @@ local function auto_load()
   if auto.state ~= 'idle' or not config.opts.auto_threads then
     return
   end
+  -- Resolve the credentials without a prompt. A file that opens at startup must
+  -- not ask for a token; the first :Bitbucket command asks instead. The
+  -- requests below then use the cached header.
+  local auth, auth_err = config.auth({ prompt = false })
+  if not auth then
+    auto.state = 'off'
+    return vim.notify('bitbucket marks off: ' .. auth_err, vim.log.levels.DEBUG)
+  end
   auto.state = 'loading'
 
   pr_module.resolve(function(pr, err)

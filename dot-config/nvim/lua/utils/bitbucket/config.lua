@@ -288,9 +288,12 @@ local function token_header(token)
 end
 
 --- Value of the Authorization header, and where it came from.
+--- @param opts table|nil { prompt } set prompt=false to fail instead of asking
+---   for a token, for a path that no keypress started
 --- @return string|nil header
 --- @return string|nil error
-function M.auth()
+function M.auth(opts)
+  opts = opts or {}
   if auth_cache then
     return auth_cache
   end
@@ -328,12 +331,15 @@ function M.auth()
     end
   end
 
+  local no_credentials = ('no credentials: set $%s, opts.token_file, or store them with `git credential approve`'):format(
+    M.opts.token_env
+  )
+  if opts.prompt == false then
+    return nil, no_credentials
+  end
   token = vim.trim(vim.fn.inputsecret('Bitbucket HTTP access token: '))
   if token == '' then
-    return nil,
-      ('no credentials: set $%s, opts.token_file, or store them with `git credential approve`'):format(
-        M.opts.token_env
-      )
+    return nil, no_credentials
   end
   auth_cache, M.auth_source = token_header(token), 'prompt'
   return auth_cache

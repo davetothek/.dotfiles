@@ -108,8 +108,13 @@ mise upgrade --bump --quiet --yes --exclude uv
   # ~/.claude, ~/.config/git, ~/.config/zsh — from living in this repo where
   # `git clean -xdf` would delete it. It refuses to move anything git tracks,
   # so it cannot rewrite repository content.
+  #
+  # The repo itself is the package. With no package name, stow.sh takes each
+  # folder without a dot- prefix, such as hooks/, as a package, and it then
+  # skips the dotfiles.
   step 'Stow the dotfiles'
-  stow.sh --dotfiles -f
+  stow.sh --dotfiles -f -d "$(dirname "$SCRIPT_DIR")" -t "$HOME" \
+          -S "$(basename "$SCRIPT_DIR")"
 )
 
 # ----- Restore Yazi plugins declared in package.toml -----

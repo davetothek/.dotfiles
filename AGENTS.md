@@ -17,8 +17,9 @@ dot-zshenv##shell.zsh       →   ~/.zshenv   (## suffix stripped, see below)
 ```
 
 Top-level packages: `dot-config/`, `dot-claude/`, `dot-local/`, `dot-gnupg/`,
-plus a few root files. Running `stow.sh --dotfiles` from the repo root stows
-them all into `~`.
+plus a few root files. Running
+`stow.sh --dotfiles -d .. -t ~ -S "$(basename "$PWD")"` from the repo root stows
+them all into `~`. Name the repo as the package: without a name, `stow.sh` stows only `hooks/`.
 
 - `.stowignore` — glob patterns for files that live here but must **not** be
   symlinked (project scaffolding: `bootstrap`, `AGENTS.md`, `.github/`, `.gitignore`,
@@ -59,7 +60,7 @@ chicken-and-egg problem between stow and mise with a **two-pass stow**:
    ```
    (stow strips the `mise` package level, so `conf.d/*` lands at `~/.config/mise/conf.d/`.)
 2. **Install** mise + all tools from the conf.d tiers.
-3. **Pass 2 — full stow.** `stow.sh --dotfiles -f`. Now the tools exist, so every
+3. **Pass 2 — full stow**, with the repo as the package. Now the tools exist, so every
    `##exe.X` config whose binary mise just installed resolves and gets linked.
 
 Note: most `##exe.*` gates are system/GUI apps installed via apt, *not* mise —

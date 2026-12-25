@@ -74,15 +74,16 @@ For example, `/skill:worktree -a gemini implement feature X` runs:
 workmux add feature-x -b -P <prompt-file> --agent gemini
 ```
 
-**`--merge`**: When passed, add instruction to use `/merge` skill at the end to
-commit, rebase, and merge the branch.
+**`--merge`**: When passed, add an instruction to follow the merge skill file at
+the end to commit, rebase, and merge the branch. Name the file path, because an
+agent cannot invoke the `/merge` skill by itself.
 
 ```
 ...
-Then use the /merge skill to commit, rebase, and merge the branch.
+Then read ~/.claude/skills/merge/SKILL.md and follow it to commit, rebase, and merge the branch.
 ```
 
-Only instruct worktree agent to `/merge` if explicitly requested by user in
+Only instruct the worktree agent to merge if explicitly requested by user in
 task.
 
 **`--fork`**: When passed, add `--fork` to the `workmux add` command. This copies

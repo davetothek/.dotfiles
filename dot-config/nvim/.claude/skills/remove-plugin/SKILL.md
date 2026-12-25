@@ -16,7 +16,6 @@ Use this skill when the user asks to remove, uninstall, or delete a Neovim plugi
      - `lua/core/keymaps.lua` (global keymaps that interact with the plugin).
      - `lua/core/lsp/keymaps.lua` (if LSP-related).
      - `lua/plugins/` (legacy config-returning modules).
-     - `init.lua` (PackChanged hooks for the plugin).
      - `lsp/<server>.lua` (if the plugin provides an LSP server).
      - `plugin/mason.lua` (if the server was in the `servers` table).
      - `plugin/which-key.lua` (if the plugin had a dedicated `<leader>` group).
@@ -25,7 +24,6 @@ Use this skill when the user asks to remove, uninstall, or delete a Neovim plugi
    - Remove `plugin/<name>.lua`.
 
 3. **Clean up cross-references**
-   - Remove any `PackChanged` hook in `init.lua` specific to this plugin.
    - Remove the server from `plugin/mason.lua` `servers` table if applicable.
    - Delete `lsp/<server>.lua` if the plugin was the sole reason for that server config.
    - Remove the which-key group from `plugin/which-key.lua` if no other keymaps use that `<leader>` prefix.
@@ -39,7 +37,7 @@ Use this skill when the user asks to remove, uninstall, or delete a Neovim plugi
    - Remove any mentions of the plugin from other sections (LSP, keymap strategy, etc.) if they were plugin-specific.
 
 6. **Clean up installed files (optional, inform user)**
-   - Tell the user to run `:PackClean` (or equivalent) to remove the plugin from disk.
+   - Tell the user to restart Neovim, so that the plugin is not active, and then run `:lua vim.pack.del({ '<name>' })` to remove the plugin from disk and from `nvim-pack-lock.json`.
    - If an LSP server was removed from Mason, suggest `:MasonUninstall <server>`.
 
 ## Commit
@@ -51,7 +49,6 @@ chore(nvim): remove <plugin-name>
 ## Checklist
 
 - [ ] `plugin/<name>.lua` deleted
-- [ ] PackChanged hooks cleaned from `init.lua` (if any)
 - [ ] `plugin/mason.lua` servers table updated (if applicable)
 - [ ] `lsp/<server>.lua` deleted (if applicable)
 - [ ] `plugin/which-key.lua` group removed (if exclusive to this plugin)
@@ -59,4 +56,4 @@ chore(nvim): remove <plugin-name>
 - [ ] No dangling `require()` references remain
 - [ ] `AGENTS.md` updated
 - [ ] Single logical commit with `chore(nvim):` prefix
-- [ ] User informed about `:PackClean` / `:MasonUninstall`
+- [ ] User informed about `vim.pack.del()` / `:MasonUninstall`

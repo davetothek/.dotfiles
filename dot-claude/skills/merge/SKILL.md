@@ -28,7 +28,7 @@ This command finishes work on the current branch by:
 
 Check for staged, unstaged, and untracked changes with `git status --porcelain`. If
 there are changes, stage all of them with `git add -A`, review the staged diff,
-and commit. Use lowercase, imperative mood, no conventional commit prefixes.
+and commit. Follow the commit convention of the repository. Use the imperative mood.
 Skip if the working tree is clean.
 
 ## Step 2: Rebase

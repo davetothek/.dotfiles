@@ -11,7 +11,9 @@
 # passthrough (allow-passthrough on). The sequence goes through ssh and the
 # devcontainer to the local terminal, and Ghostty shows it as a desktop popup.
 # Outside tmux, it uses notify-send. A stamp file per window holds the reset
-# time that it alerted for, so a refresh does not repeat the alert.
+# time that it alerted for, so a refresh does not repeat the alert. The script
+# writes the stamp only after a successful send, so a failed alert is sent again
+# at the next refresh.
 #
 # The script does not call git. A git status takes index.lock and collides
 # with git add and git commit in the session.
@@ -40,14 +42,14 @@ stamp_dir="${XDG_CACHE_HOME:-$HOME/.cache}/claude-statusline"
 alert_reset() {
   local label=$1 resets=$2 stamp="$stamp_dir/$1"
   [ "$(cat "$stamp" 2>/dev/null)" = "$resets" ] && return
-  mkdir -p "$stamp_dir" && printf '%s' "$resets" >"$stamp"
   local msg="The $label usage limit has reset."
   local tty
   if [ -n "$TMUX" ] && tty=$(tmux display -p -t "${TMUX_PANE:-}" '#{pane_tty}' 2>/dev/null) && [ -w "$tty" ]; then
-    printf '\ePtmux;\e\e]777;notify;Claude Code;%s\a\e\\' "$msg" >"$tty"
+    printf '\ePtmux;\e\e]777;notify;Claude Code;%s\a\e\\' "$msg" >"$tty" || return
   else
-    notify-send -t 10000 "Claude Code" "$msg" 2>/dev/null
+    notify-send -t 10000 "Claude Code" "$msg" 2>/dev/null || return
   fi
+  mkdir -p "$stamp_dir" && printf '%s' "$resets" >"$stamp"
 }
 
 # Prints " | <label> <used>% ↻<time to reset>" for one rate-limit window.

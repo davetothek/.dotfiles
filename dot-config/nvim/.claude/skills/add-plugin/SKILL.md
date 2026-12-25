@@ -27,7 +27,7 @@ Use this skill when the user asks to add, install, or integrate a new Neovim plu
    - The helper (`lua/utils/lazy.lua`) owns `vim.pack.add`, the load guard, the `pcall` around `config`, the stub→real keymap swap, and PackChanged registration. Do NOT hand-roll any of that.
 
 3. **Declare sources with `src` / `deps`**
-   - `src` is the primary plugin; `deps` (loaded first) are required companions. Use string URLs or `{ src=, version=, branch= }` tables.
+   - `src` is the primary plugin; `deps` (loaded first) are required companions. Use string URLs or `{ src=, version= }` tables. `version` takes a branch, tag, commit or `vim.version.range()`. Pin a version only in a plugin's own spec, never in `deps`.
    - Include only **required** companion plugins and any optional ones the user confirmed.
 
 4. **Pick the most aggressive load tier that still works** (see AGENTS.md → Lazy Loading Strategy):
@@ -59,7 +59,7 @@ Use this skill when the user asks to add, install, or integrate a new Neovim plu
    ```lua
    wk.add({ { '<leader>X', group = 'new-group' } }, { mode = { 'n', 'v', 'o' } })
    ```
-   - Existing groups: `a` (ai), `c` (code), `g` (git), `s` (search), `T` (toggles), `t` (tests), `n` (notes), `d` (DAP), `e` (explorer), `f` (fix/files).
+   - Existing groups: `a` (ai), `c` (code), `d` (debug), `e` (explorer), `f` (find), `g` (git), `i` (ish), `n` (notes), `o` (org), `r` (run), `T` (toggles), `t` (tests), `w` (worktree).
 
 7. **Build steps**
    - If the README mentions a build step (native compilation, `make`, `cargo build`, etc.), add an `on_pack_changed = function(ev) ... end` handler to the spec (the helper registers it before `vim.pack.add`).

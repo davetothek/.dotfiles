@@ -455,10 +455,12 @@ elif [[ "$PER_OUTPUT_MODE" == "auto" ]]; then
   fi
 fi
 
+# A failed image must not stop the script: `set -e` would then end it before
+# swaylock runs and leave the session unlocked.
 image_specs=()
 if (( ${#outputs[@]} > 0 )); then
   for output in "${outputs[@]}"; do
-    img_path=$(generate_image_for_output "$output")
+    img_path=$(generate_image_for_output "$output") || true
     if [[ -n "$img_path" ]]; then
       if ((PER_OUTPUT)); then
         image_specs+=("$output:$img_path")
@@ -468,7 +470,7 @@ if (( ${#outputs[@]} > 0 )); then
     fi
   done
 else
-  img_path=$(generate_image_for_output "")
+  img_path=$(generate_image_for_output "") || true
   [[ -n "$img_path" ]] && image_specs+=("$img_path")
 fi
 
@@ -516,9 +518,9 @@ while (( idx < ${#swaylock_args[@]} )); do
     else
       log "WARNING: Referenced image file does not exist: $file_part (from spec $spec)"
     fi
-    (( idx+=2 ))
+    idx=$((idx + 2))
   else
-    (( idx++ ))
+    idx=$((idx + 1))
   fi
 done
 log "End of image diagnostics."
@@ -574,7 +576,11 @@ lock_1password
 # suspend. This closes the race where the desktop was briefly visible on resume.
 # swaylock's own output goes to the log file, never the pipe swayidle reads, so
 # swayidle's wait still completes cleanly when we exit.
-swaylock -f "${swaylock_args[@]}" "$@" >"$DIR/lock-daemon.log" 2>&1
+# If swaylock rejects the images, a solid color still locks the session.
+if ! swaylock -f "${swaylock_args[@]}" "$@" >"$DIR/lock-daemon.log" 2>&1; then
+  log "swaylock failed; trying again with a solid color. See $DIR/lock-daemon.log"
+  swaylock -f --color 0b0b10 "$@" >>"$DIR/lock-daemon.log" 2>&1
+fi
 SWAYLOCK_PID=$(pgrep -x swaylock | tail -n1)
 log "swaylock locked (PID=$SWAYLOCK_PID)"
 

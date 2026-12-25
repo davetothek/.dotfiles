@@ -7,7 +7,7 @@ pkill -x swaynag 2>/dev/null
 exec swaynag \
   -t warning \
   -m '  Power' \
-  -b '  Lock'      'loginctl lock-session' \
+  -b '  Lock'      '~/.local/bin/lock.sh -- -f' \
   -b '  Logout'    'swaymsg exit' \
   -b '  Suspend'   'systemctl suspend' \
   -b '  Reboot'    'systemctl reboot' \

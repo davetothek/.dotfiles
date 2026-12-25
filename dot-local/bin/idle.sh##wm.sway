@@ -7,10 +7,12 @@ pkill -f '^/usr/bin/swayidle .*lock\.sh' 2>/dev/null || true
 XDG_BIN_HOME="${XDG_BIN_HOME:-"$HOME/.local/bin"}"
 LOCK="${XDG_BIN_HOME}/lock.sh -- -f"
 
+# The lock event answers `loginctl lock-session`.
 exec /usr/bin/swayidle -d -w \
   timeout 600  "$LOCK" \
   timeout 3600  'swaymsg "output * power off"' \
     resume     'swaymsg "output * power on"' \
   timeout 3600 'systemctl suspend' \
+  lock "$LOCK" \
   before-sleep "$LOCK" \
   after-resume 'swaymsg "output * power on"'

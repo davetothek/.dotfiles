@@ -173,11 +173,15 @@ fi
 # shell configuration stays shareable. `set -a` exports every assignment, so
 # the file holds plain NAME=value lines and needs no `export` keyword.
 if [ -d "$HOME/.secrets" ]; then
+  # zsh stops with an error when a pattern matches no file, and bash keeps the
+  # pattern as text. With nomatch off, both do the same, and -r skips the text.
+  [ -n "${ZSH_VERSION-}" ] && setopt no_nomatch
   set -a
   for _zshenv_secret in "$HOME"/.secrets/*.env; do
     [ -r "$_zshenv_secret" ] && . "$_zshenv_secret"
   done
   set +a
+  [ -n "${ZSH_VERSION-}" ] && setopt nomatch
   unset _zshenv_secret
 fi
 

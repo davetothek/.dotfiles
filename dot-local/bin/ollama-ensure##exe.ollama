@@ -35,7 +35,10 @@ esac
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/ollama"
 mkdir -p "$state_dir"
 
-setsid nohup ollama serve >>"$state_dir/serve.log" 2>&1 < /dev/null &
+# Keep a loaded model resident. The default unloads it after 5 minutes,
+# and the first ish query after that waits for the reload.
+OLLAMA_KEEP_ALIVE="${OLLAMA_KEEP_ALIVE:--1}" \
+  setsid nohup ollama serve >>"$state_dir/serve.log" 2>&1 < /dev/null &
 
 # Give the server a moment to bind before anything asks it a question.
 for _ in $(seq 1 20); do

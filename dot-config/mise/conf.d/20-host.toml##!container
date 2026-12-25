@@ -7,8 +7,9 @@
 
 [tools]
 # Prebuilt binaries from GitHub releases — no toolchain needed
-"ubi:iffse/pay-respects" = "latest"
-"ubi:orhun/binsider" = "latest"
+# filter_bins keeps the bundled modules off PATH: one of them sends failed commands to an AI service.
+"github:iffse/pay-respects" = { version = "latest", filter_bins = "pay-respects" }
+"github:orhun/binsider" = "latest"
 
 # Host-side utilities
 mutagen = "latest"  # laptop↔server sync — runs on hosts, not in containers

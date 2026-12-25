@@ -5,7 +5,7 @@
 # Workstation and containers never get these.
 
 [tools]
-"ubi:gabm/Satty" = { version = "latest", exe = "satty" }  # Wayland screenshot annotation — prebuilt
+"github:gabm/Satty" = "latest"  # Wayland screenshot annotation — prebuilt
 # snib — Wayland screenshare thumbnail picker (xdg-desktop-portal-wlr chooser).
 # No upstream release binary, so it's source-built from git via cargo (not a clean
 # prebuilt like the others). Needs the system lib gtk4-layer-shell that mise can't

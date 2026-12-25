@@ -42,6 +42,11 @@ dot-config/git/priv.conf
 dot-config/git/work.conf
 dot-config/git/allowed_signers
 
+# SSH — allowlist: only config.d is tracked. Private keys, known_hosts and the
+# machine-local config must never reach this public repo.
+dot-ssh/*
+!dot-ssh/config.d/
+
 # Yazi plugins/flavors are managed by `ya pkg` from package.toml (pinned
 # rev+hash), not vendored. Only package.toml is tracked; contents regenerate.
 dot-config/yazi##exe.yazi/plugins/

@@ -21,17 +21,20 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
 #   git   — priv.conf, work.conf and allowed_signers are gitignored local
 #           identity files. Folded, they live in the repo, where a
 #           `git clean -xdf` silently deletes your signing identity.
+#   ssh — holds the private keys, known_hosts and the machine-local config.
+#           Folded, a new key lands in this public repo.
 mkdir -p "$XDG_CONFIG_HOME" \
          "$XDG_DATA_HOME" \
          "$XDG_STATE_HOME/zsh" \
          "$XDG_CACHE_HOME/zsh" \
          "$XDG_BIN_HOME" \
          "$GNUPGHOME" \
+         "$HOME/.ssh" \
          "$XDG_CONFIG_HOME/systemd/user" \
          "$XDG_CONFIG_HOME/teams-for-linux" \
          "$XDG_CONFIG_HOME/herdr" \
          "$XDG_CONFIG_HOME/git"
-chmod 700 "$GNUPGHOME"
+chmod 700 "$GNUPGHOME" "$HOME/.ssh"
 
 # Colour only on a terminal, and never when NO_COLOR is set (no-color.org).
 # stdout and stderr are checked apart, so a redirected stream stays plain.
@@ -94,7 +97,8 @@ done
 mise plugin install neovim -q &> /dev/null
 
 mise install --yes
-mise upgrade --bump --quiet --yes --exclude uv
+# Without --bump: that flag rewrites the version pins in the tracked conf.d files.
+mise upgrade --quiet --yes
 
 # ----- Full stow now that mise tools exist -----
 # The first pass stowed only the mise config. This is the real stow of
@@ -115,6 +119,22 @@ mise upgrade --bump --quiet --yes --exclude uv
   step 'Stow the dotfiles'
   stow.sh --dotfiles -f -d "$(dirname "$SCRIPT_DIR")" -t "$HOME" \
           -S "$(basename "$SCRIPT_DIR")"
+)
+
+# ----- Git hooks of this repo -----
+# git does not copy hooks into a clone, and these ones keep secrets and private
+# identifiers out of a public repo.
+(
+  cd "${SCRIPT_DIR}"
+  step 'Install the git hooks'
+  if mise exec -- pre-commit install >/dev/null; then
+    ok 'The pre-commit hooks are installed'
+  else
+    warn 'pre-commit install failed, so commits to this repo are not checked'
+  fi
+  deny_list="${PUBLIC_DENY_LIST:-$HOME/.secrets/public-deny.txt}"
+  [[ -r "$deny_list" ]] ||
+    warn "$deny_list is missing, so the deny-list hook blocks every commit"
 )
 
 # ----- Restore Yazi plugins declared in package.toml -----

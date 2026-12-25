@@ -5,15 +5,12 @@ zsh_plugins.zsh
 .luarc.json
 .zcompcache
 
-*.egg-info/  # Ignore Python egg-info directories
+# Python egg-info directories
+*.egg-info/
 *.target.wants
 
 # Machine-local secrets (never commit)
 .secrets/
-
-# CocoIndex Code (ccc)
-/.cocoindex_code/*
-!/.cocoindex_code/global_settings.yml
 
 # Claude Code — allowlist: ignore everything under .claude/, re-include only
 # known-safe durable config. Keeps secrets (.credentials.json, session-env/,

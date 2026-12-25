@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright David Kristiansen
 #
-# OpenLogi — Logitech HID++ device control (MX Master 3 over Bluetooth).
+# OpenLogi — Logitech HID++ device control (MX Master 3 and 4 over Bluetooth).
 #
 # OpenLogi owns this file: the agent and GUI rewrite it to persist device
 # state, and its atomic writer replaces a symlink instead of following one.
@@ -12,7 +12,7 @@
 # Gesture-button swipes are dispatched by openlogi-gesture.sh; edit that
 # script to change what a direction does, not this file.
 schema_version = 4
-selected_device = "direct:046d:b023:unit:d7b3d507"
+selected_device = "direct:046d:b042:serial:2634zajds0j8"
 
 [devices."direct:046d:b023:unit:d7b3d507"]
 scroll_resolution = "high"
@@ -111,3 +111,59 @@ RunShellCommand = "$HOME/.local/bin/openlogi-gesture.sh workspace-prev"
 
 [devices."direct:046d:b023:unit:d7b3d507".bindings.GestureButton.Right ]
 RunShellCommand = "$HOME/.local/bin/openlogi-gesture.sh workspace-next"
+
+[devices."direct:046d:b042:serial:2634zajds0j8".identity]
+display_name = "MX Master 4"
+codename = "MX Master 4 Special Edition"
+kind = "mouse"
+
+[devices."direct:046d:b042:serial:2634zajds0j8".identity.model_info]
+entity_count = 4
+unit_id = [
+    0,
+    0,
+    0,
+    0,
+]
+model_ids = [
+    45122,
+    0,
+    0,
+]
+extended_model_id = 7
+
+[devices."direct:046d:b042:serial:2634zajds0j8".identity.model_info.transports]
+usb = false
+equad = false
+btle = true
+bluetooth = false
+
+[devices."direct:046d:b042:serial:2634zajds0j8".identity.capabilities]
+buttons = true
+pointer = true
+lighting = false
+scroll_inversion = true
+hires_wheel = true
+thumbwheel = true
+haptic_feedback = true
+haptic_panel = true
+
+[devices."direct:046d:b042:serial:2634zajds0j8".bindings]
+HapticPanel = "ShowActionsRing"
+
+[devices."direct:046d:b042:serial:2634zajds0j8".bindings.GestureButton]
+Up = { RunShellCommand = "$HOME/.local/bin/openlogi-gesture.sh fullscreen" }
+Down = { RunShellCommand = "$HOME/.local/bin/openlogi-gesture.sh floating" }
+Left = { RunShellCommand = "$HOME/.local/bin/openlogi-gesture.sh workspace-prev" }
+Right = { RunShellCommand = "$HOME/.local/bin/openlogi-gesture.sh workspace-next" }
+Click = { RunShellCommand = "$HOME/.local/bin/openlogi-gesture.sh terminal" }
+
+[devices."direct:046d:b042:serial:2634zajds0j8".action_ring.default.slots]
+Top = { action = { RunShellCommand = "$HOME/.local/bin/openlogi-gesture.sh snip" }, icon = "Camera", label = "Snip" }
+TopRight = { action = "Copy" }
+Right = { action = "Paste" }
+BottomRight = { action = { RunShellCommand = "$HOME/.local/bin/openlogi-gesture.sh dnd" }, icon = "Bell", label = "Do not disturb" }
+Bottom = { action = "PlayPause" }
+BottomLeft = { action = { RunShellCommand = "$HOME/.local/bin/openlogi-gesture.sh lock" }, icon = "Lock", label = "Lock" }
+Left = { action = { RunShellCommand = "$HOME/.local/bin/openlogi-gesture.sh mic-mute" }, icon = "Mute", label = "Mic mute" }
+TopLeft = { action = { RunShellCommand = "$HOME/.local/bin/openlogi-gesture.sh launcher" }, icon = "Applications", label = "Launcher" }

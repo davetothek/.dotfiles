@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright David Kristiansen
 
-# openlogi-gesture.sh — route MX Master gesture-button swipes to sway.
+# openlogi-gesture.sh — route MX Master gestures and Actions Ring slots to sway.
 #
 # OpenLogi runs each binding as /bin/sh -c "<command>" from the long-lived
 # openlogi-agent process, which captures its environment once at startup. Two
@@ -27,6 +27,12 @@ Actions:
   workspace-next  next workspace on the focused output
   fullscreen      toggle fullscreen on the focused window
   floating        toggle floating on the focused window
+  terminal        toggle the scratchpad terminal
+  launcher        open the application launcher
+  snip            copy a screen region to the clipboard
+  mic-mute        toggle the microphone mute
+  dnd             toggle do-not-disturb
+  lock            lock the screen
 USAGE
 }
 
@@ -71,6 +77,13 @@ main() {
         workspace-next) msg=(workspace next_on_output) ;;
         fullscreen) msg=(fullscreen toggle) ;;
         floating) msg=(floating toggle) ;;
+        # sway runs these commands, so they get the session environment.
+        terminal) msg=("exec $HOME/.local/bin/scratchpad.sh") ;;
+        launcher) msg=("exec $HOME/.local/bin/launcher.sh") ;;
+        snip) msg=("exec slurp | grim -g - - | wl-copy") ;;
+        mic-mute) msg=("exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle") ;;
+        dnd) msg=("exec makoctl mode -t do-not-disturb && pkill -RTMIN+9 waybar") ;;
+        lock) msg=("exec $HOME/.local/bin/lock.sh -- -f") ;;
         -h | --help)
             usage
             return 0

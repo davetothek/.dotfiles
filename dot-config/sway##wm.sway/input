@@ -24,3 +24,7 @@ input type:touchpad {
 input 1133:45091:Logitech_Wireless_Mouse_MX_Master_3 {
     scroll_factor 0.3
 }
+
+input 1133:45122:Logitech_MX_Master_4_Special_Edition {
+    scroll_factor 0.3
+}

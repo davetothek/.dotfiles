@@ -23,6 +23,7 @@ for_window {
 
     # Utilities
     [app_id="com.gabm.satty"] floating enable, resize set 75 ppt 75 ppt, move position center
+    [app_id="openlogi-action-ring"] floating enable, border pixel 0, move position cursor
     [app_id="gnome-calculator"] floating enable
     [title="Calculator"] floating enable
     [title="Color Picker"] floating enable

@@ -75,6 +75,8 @@ bindsym $mod+Shift+0 move container to workspace number 10
 bindsym $mod+Control+left workspace prev
 bindsym $mod+Control+right workspace next
 bindsym $mod+Tab workspace back_and_forth
+bindsym --whole-window $mod+button4 workspace prev_on_output
+bindsym --whole-window $mod+button5 workspace next_on_output
 
 # Move a whole workspace to another output
 bindsym Alt+Control+left move workspace to output left

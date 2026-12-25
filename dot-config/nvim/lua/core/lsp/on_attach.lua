@@ -26,31 +26,4 @@ return function(args)
   then
     vim.lsp.on_type_formatting.enable(true, { bufnr = bufnr })
   end
-
-  ---------------------------------------------------------------------------
-  -- Inline completion: ONLY enable for specific AI-ish LSPs, not clangd.
-  ---------------------------------------------------------------------------
-  local inline_clients = {
-    copilot = true,
-    -- supermaven = true,
-    -- your_ai_server = true,
-  }
-
-  if
-    inline_clients[client.name]
-    and client:supports_method(vim.lsp.protocol.Methods.textDocument_inlineCompletion, bufnr)
-  then
-    -- NOTE: we ONLY pass bufnr here, NOT client_id
-    vim.lsp.inline_completion.enable(true, { bufnr = bufnr })
-
-    vim.keymap.set('i', '<C-F>', vim.lsp.inline_completion.get, {
-      desc = 'LSP: accept inline completion',
-      buffer = bufnr,
-    })
-
-    vim.keymap.set('i', '<C-G>', vim.lsp.inline_completion.select, {
-      desc = 'LSP: switch inline completion',
-      buffer = bufnr,
-    })
-  end
 end

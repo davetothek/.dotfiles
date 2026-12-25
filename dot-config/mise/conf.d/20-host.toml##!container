@@ -3,7 +3,7 @@
 #
 # Real hosts only (laptop + workstation) — skipped inside containers.
 # Host-side utilities and prebuilt binaries that make no sense inside
-# a container.
+# a container, and the Go toolchain that one of them needs.
 
 [tools]
 # Prebuilt binaries from GitHub releases — no toolchain needed
@@ -16,4 +16,5 @@ mutagen = "latest"  # laptop↔server sync — runs on hosts, not in containers
 allure = "latest"
 "npm:@devcontainers/cli" = "latest"
 lazydocker = "latest"  # aqua, prebuilt
+go = "latest"  # toolchain for the go: backend below
 "go:github.com/maaslalani/sheets" = "latest"

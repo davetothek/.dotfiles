@@ -88,7 +88,7 @@ keybind = alt+9=unbind
 keybind = ctrl+i=unbind
 keybind = ctrl+o=unbind
 
-# opencode needs this for newline
+# Claude Code reads this sequence as Shift+Enter and inserts a newline
 keybind = shift+enter=text:\x1b[13;2u
 
 

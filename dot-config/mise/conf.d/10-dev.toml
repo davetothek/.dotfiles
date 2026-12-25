@@ -2,13 +2,11 @@
 # Copyright David Kristiansen
 #
 # Lightweight dev tools — installed everywhere, including devcontainers.
-# Toolchains (rust, cmake, …) live in 00-core.toml; host-only utilities
-# live in 20-host.toml##!container.
+# Toolchains that containers need (rust, cmake) live in 00-core.toml; host-only
+# utilities and the Go toolchain live in 20-host.toml##!container.
 
 [tools]
 # Node (runtime is declared once in 00-core.toml)
-npm = "latest"
-"npm:prettier" = "latest"
 # Mermaid renderer (mmdc) for snacks.nvim images. The mise npm installer does
 # not run package install scripts, so postinstall downloads the headless
 # Chrome of puppeteer into ~/.cache/puppeteer.
@@ -24,12 +22,8 @@ npm = "latest"
 # Python
 python = "3.14"  # 3.15 has no prebuilt binary yet; mise builds it from source
 pipx = "latest"
-"pipx:xonsh" = { version = "latest", extras = "full" }  # Python shell; extras=full → ptk editor + pygments
 ty = "latest"
 ruff = "latest"
-
-# Go
-go = "latest"
 
 # Java — mason builds groovy-language-server with gradle, which needs a JDK.
 # Ubuntu ships only a JRE, so this must be everywhere nvim runs.

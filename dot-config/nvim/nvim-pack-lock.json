@@ -8,21 +8,9 @@
       "rev": "8f449f085441b134cc7c14f7b4cb55b881f6871a",
       "src": "https://github.com/L3MON4D3/LuaSnip"
     },
-    "avante.nvim": {
-      "rev": "ffebfbdca26e24de2bae1b6207777e0d92a20c4d",
-      "src": "https://github.com/yetone/avante.nvim"
-    },
     "bigfile.nvim": {
       "rev": "33eb067e3d7029ac77e081cfe7c45361887a311a",
       "src": "https://github.com/LunarVim/bigfile.nvim"
-    },
-    "blink-cmp-avante": {
-      "rev": "4f494c6e124acbe31a8f5d58effa0c14aa38a6d5",
-      "src": "https://github.com/Kaiser-Yang/blink-cmp-avante"
-    },
-    "blink-copilot": {
-      "rev": "7ad8209b2f880a2840c94cdcd80ab4dc511d4f39",
-      "src": "https://github.com/fang2hou/blink-copilot"
     },
     "blink.cmp": {
       "rev": "450825b13c2a0053ce045c7401593e55343aa8db",
@@ -56,10 +44,6 @@
     "codediff.nvim": {
       "rev": "5e9cbc13c5b542813a43217cb2d8d4cd30854899",
       "src": "https://github.com/esmuellert/codediff.nvim"
-    },
-    "copilot.lua": {
-      "rev": "7eb62241188f9145a7e39fe8d1624c8c68c5bcda",
-      "src": "https://github.com/zbirenbaum/copilot.lua"
     },
     "delta.lua": {
       "rev": "187dadfacd85b1a841b9af9cf35f98038cb12379",
@@ -300,10 +284,6 @@
     "scope.nvim": {
       "rev": "01cc3d5bb794e6d7afbb1b02a7e941ddf736d9ea",
       "src": "https://github.com/tiagovla/scope.nvim"
-    },
-    "sidekick.nvim": {
-      "rev": "1766d2d4e34613cfa32c805f4e3a0566e99de387",
-      "src": "https://github.com/folke/sidekick.nvim"
     },
     "snacks.nvim": {
       "rev": "882c996cf28183f4d63640de0b4c02ec886d01f2",

@@ -55,7 +55,6 @@ return {
           '**/.*',
           '**/bazel-*',
           'external',
-          'graphify-out',
         },
       },
     },

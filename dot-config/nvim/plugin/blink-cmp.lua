@@ -1,12 +1,11 @@
 -- SPDX-License-Identifier: MIT
--- blink.cmp: completion engine + LuaSnip + Copilot source (loaded on the next tick).
+-- blink.cmp: completion engine + LuaSnip (loaded on the next tick).
 
 require('utils.lazy').add({
   src = 'https://github.com/saghen/blink.cmp',
   deps = {
     'https://github.com/L3MON4D3/LuaSnip',
     'https://github.com/saghen/blink.lib',
-    'https://github.com/fang2hou/blink-copilot',
   },
   -- Rebuild the native library when vim.pack installs/updates blink.cmp
   -- (v2 no longer ships prebuilt binaries through the old download path).
@@ -60,14 +59,6 @@ require('utils.lazy').add({
 
       sources = {
         default = { 'lsp', 'path', 'snippets', 'buffer' },
-        providers = {
-          copilot = {
-            name = 'copilot',
-            module = 'blink-copilot',
-            async = true,
-            score_offset = 100,
-          },
-        },
       },
 
       appearance = {
@@ -83,7 +74,6 @@ require('utils.lazy').add({
           show_on_trigger_character = true,
         },
         list = { selection = { preselect = false } },
-        ghost_text = { enabled = vim.g.ai_cmp },
         documentation = { auto_show = true },
       },
 

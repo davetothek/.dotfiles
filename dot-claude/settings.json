@@ -2,9 +2,7 @@
   "permissions": {
     "allow": [
       "mcp__mcpipe__*",
-      "mcp__graphify__*",
       "Bash(mcpipe *)",
-      "Bash(graphify *)",
       "Bash(pipx *)",
       "Bash(mise *)",
       "Read(~/.dotfiles/**)",

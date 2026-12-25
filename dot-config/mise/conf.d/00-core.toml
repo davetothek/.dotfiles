@@ -15,7 +15,6 @@ not_found_auto_install = false
 [tools]
 # Toolchains — devcontainers need these too
 rust = "latest"
-cargo-binstall = "latest"
 cmake = "latest"
 
 # Shell & CLI essentials
@@ -28,8 +27,6 @@ delta = "latest"
 direnv = "latest"
 eza = "latest"
 zoxide = "latest"
-starship = "latest"
-usage = "latest"
 
 # Editor & TUIs
 neovim = "latest"
@@ -41,14 +38,11 @@ tree-sitter = "latest"
 claude = "latest"
 herdr = "latest"  # terminal multiplexer for coding agents
 workmux = "latest"  # git worktree + tmux window per agent task
-"npm:context-mode" = "latest"
-"pipx:graphifyy" = { version = "latest", extras = "pdf,office,mcp,svg,ollama" }
-ollama = "latest"  # local model runtime — graphifyy's ollama extra talks to it
+ollama = "latest"  # local model runtime — ish embeds through it
 
 hunkdiff = "latest"  # interactive diff viewer / git pager (`hunk`) — aqua, prebuilt
 
-# Runtime for the npm:* backends above — single source of truth for node
+# Runtime for the npm:* tools in the later tiers — single source of truth for node
 node = "lts"
 uv = "0.9.2"  # pinned; a later tier that sets uv overrides this pin
-antigravity-cli = "latest"
 

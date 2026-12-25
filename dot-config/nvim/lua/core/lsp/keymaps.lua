@@ -91,16 +91,6 @@ local function keymaps(bufnr)
     },
     {
       'n',
-      '<leader>Ti',
-      function()
-        local enabled = not vim.lsp.inline_completion.is_enabled()
-        vim.lsp.inline_completion.enable(enabled)
-        vim.notify(('Inline completion: %s'):format(enabled and 'ON' or 'OFF'))
-      end,
-      'Toggle: Inline completion (global)',
-    },
-    {
-      'n',
       '<leader>To',
       function()
         -- No is_enabled() for on-type formatting; track state ourselves.

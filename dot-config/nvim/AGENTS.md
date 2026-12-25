@@ -94,7 +94,7 @@ Then alphabetically:
 - bigfile.lua — Large file handling (custom BufReadPre autocmd, no plugin).
 - bitbucket.lua — Bitbucket Data Center pull request review over REST API 1.0; self-contained module, `setup()` runs eagerly (keymaps: `<leader>gc*`, `]r`/`[r`; command: `:Bitbucket`). Command and keymaps exist only while the cwd is a Bitbucket checkout (`DirChanged`-driven). Comment threads mark themselves in the sign column and as virtual lines when a file of the pull request opens (`BufWinEnter`, one request per pull request; `auto_threads = false` turns it off). The endpoint is derived from git — an http remote's `/scm/` path, `git config bitbucket.url`, or an `insteadOf` rewrite — never hard-coded; credentials come from `$BITBUCKET_TOKEN`, `token_file`, `git credential fill` (every configured credential helper, sent as basic auth like git itself), or a prompt.
 - claudecode.lua — claudecode.nvim Claude Code IDE integration via WebSocket MCP protocol, keymaps use `<leader>a*` prefix (keymap-triggered: `<leader>ac`/`<leader>af` etc.; neo-tree add via `<leader>as`).
-- blink-cmp.lua — Completion engine + LuaSnip + Copilot source (vim.schedule). The `<Tab>`/`<S-Tab>` chain ends in tabout (see tabout.lua).
+- blink-cmp.lua — Completion engine + LuaSnip (vim.schedule). The `<Tab>`/`<S-Tab>` chain ends in tabout (see tabout.lua).
 - blink-pairs.lua — Auto pairs (InsertEnter).
 - dap.lua — Debug adapter protocol (keymap: `<F5>`, `<leader>d*`).
 - dial.lua — Increment/decrement augends & keymaps (vim.schedule).
@@ -133,12 +133,12 @@ Then alphabetically:
 - winbar.lua — Winbar configuration.
 - lsp/init.lua — Server config merge + enable logic + attach autocmd setup.
 - lsp/keymaps.lua — Buffer-local LSP mappings: declarative keymap table (navigation, code actions, fix_all, formatting, diagnostics). Single source of truth for all LSP keymaps.
-- lsp/on_attach.lua — LspAttach handler (inlay hints, formatting toggles, inline completion).
+- lsp/on_attach.lua — LspAttach handler (inlay hints, formatting toggles).
 - lsp/fix_all.lua — Deterministic FixAll + QuickFix-all pipeline (Ruff source.fixAll + typos-lsp quickfix + format). No keymaps (those live in lsp/keymaps.lua). Attaches via its own LspAttach autocmd from `fix_all.setup()`. **On-save defaults: both FixAll and format are OFF.** FixAll can be destructive (removes "unused" imports/vars; risky for C), so it is manual only (`<leader>cA` / `:LspFixAll`); format is manual (`<leader>cf`). Per-buffer on-save opt-in via `<leader>Ta` / `:LspFixAllToggle`; format-on-save toggled per session via `<leader>Tf`.
 
 ### lsp/ (top-level, Neovim 0.11+ native LSP config)
 Server-specific overrides (one file per server):
-- bashls.lua, clangd.lua, copilot.lua, jsonls.lua, lua_ls.lua, ruff.lua, rust_analyzer.lua, tinymist.lua, ty.lua, yamlls.lua
+- bashls.lua, clangd.lua, jsonls.lua, lua_ls.lua, ruff.lua, rust_analyzer.lua, tinymist.lua, ty.lua, yamlls.lua
 - gdscript.lua — GDScript, served by the running Godot editor over TCP port 6005. Not a mason package (listed in `M.non_mason`).
 - basedpyright.lua — Python refactoring only (typeCheckingMode=off, diagnostics disabled; ruff+ty handle linting/types).
 - basedpyright.lua and ty.lua — `before_init` passes the project venv from `utils.venv` (`python.pythonPath` and `ty.configuration.environment.python`). Neither server reads `$VIRTUAL_ENV`, and mise puts its own Python first on PATH.

@@ -16,7 +16,6 @@ PER_OUTPUT_MODE="force" # 'force' (default), 'force-no', 'auto'
 USE_ALL_IMAGES=0
 COOL_EFFECTS=0
 COOL_EFFECTS_STYLE=""
-DIR="/tmp/lock.sh"
 
 # --- Functions ---
 
@@ -122,7 +121,24 @@ done
 
 [[ "${DEBUG:-}" == 1 ]] && set -x
 
-mkdir -p "$DIR"
+# Print a directory that only this user can open, because the screenshots show
+# the desktop. Without a usable directory, print a path where every write fails:
+# the script then locks with a solid color.
+private_dir() {
+  local candidate
+  for candidate in ${XDG_RUNTIME_DIR:+"$XDG_RUNTIME_DIR/lock.sh"} "/tmp/lock.sh-$UID"; do
+    mkdir -p -m 700 -- "$candidate" 2>/dev/null || continue
+    [[ -O "$candidate" && ! -L "$candidate" ]] || continue
+    chmod 700 -- "$candidate" 2>/dev/null || continue
+    if [[ -w "$candidate" ]]; then
+      echo "$candidate"
+      return 0
+    fi
+  done
+  mktemp -d 2>/dev/null || echo /dev/null
+}
+
+DIR=$(private_dir)
 find "$DIR" -type f -mtime +1 -delete 2>/dev/null || true
 
 get_outputs() {
@@ -386,8 +402,11 @@ reuse_last_good() {
 generate_image_for_output() {
   local output="$1"
   local raw corrupted
+  # The raw screenshot shows the desktop, so it goes when the caller's command
+  # substitution ends. The corrupted image stays for reuse_last_good.
   if [[ -z "$output" ]]; then
     raw="$DIR/screen.png"
+    trap "rm -f -- ${raw@Q}" EXIT
     log "Capturing entire screen..."
     if ! grim "$raw"; then
       log "grim failed to capture full screen"
@@ -397,6 +416,7 @@ generate_image_for_output() {
   else
     local safe_output=${output//[^A-Za-z0-9_.-]/_}
     raw="$DIR/${safe_output}.png"
+    trap "rm -f -- ${raw@Q}" EXIT
     log "Capturing output: $output"
     if ! grim -o "$output" "$raw"; then
       log "grim failed for output $output"
@@ -535,20 +555,23 @@ start_fingerprint_listener() {
 
   (
     trap 'exit 0' TERM
-    echo "--- Started fingerprint listener for PID $locker_pid ---" >> /tmp/fp.log
+    # Each lock starts a new log.
+    fp_log="$DIR/fp.log"
+    { : >"$fp_log"; } 2>/dev/null || fp_log=/dev/null
+    echo "--- Started fingerprint listener for PID $locker_pid ---" >> "$fp_log"
     while kill -0 "$locker_pid" 2>/dev/null; do
-      echo "Checking fprintd-verify..." >> /tmp/fp.log
+      echo "Checking fprintd-verify..." >> "$fp_log"
       result=$(fprintd-verify 2>&1) || true
-      echo "Result: $result" >> /tmp/fp.log
+      echo "Result: $result" >> "$fp_log"
       if echo "$result" | grep -q "verify-match"; then
         log "Fingerprint matched — unlocking swaylock cleanly (PID=$locker_pid)."
-        echo "Match found! Sending SIGUSR1 to $locker_pid" >> /tmp/fp.log
+        echo "Match found! Sending SIGUSR1 to $locker_pid" >> "$fp_log"
         kill -USR1 "$locker_pid" 2>/dev/null || true
         break
       fi
       sleep 0.5
     done
-    echo "--- Listener loop exited ---" >> /tmp/fp.log
+    echo "--- Listener loop exited ---" >> "$fp_log"
   ) &
   FINGERPRINT_PID=$!
   log "Started fingerprint listener (PID=$FINGERPRINT_PID)"
@@ -577,9 +600,13 @@ lock_1password
 # swaylock's own output goes to the log file, never the pipe swayidle reads, so
 # swayidle's wait still completes cleanly when we exit.
 # If swaylock rejects the images, a solid color still locks the session.
-if ! swaylock -f "${swaylock_args[@]}" "$@" >"$DIR/lock-daemon.log" 2>&1; then
-  log "swaylock failed; trying again with a solid color. See $DIR/lock-daemon.log"
-  swaylock -f --color 0b0b10 "$@" >>"$DIR/lock-daemon.log" 2>&1
+# The shell does not start a command whose redirection fails, so a log file that
+# cannot be written gives way to /dev/null.
+lock_log="$DIR/lock-daemon.log"
+{ : >"$lock_log"; } 2>/dev/null || lock_log=/dev/null
+if ! swaylock -f "${swaylock_args[@]}" "$@" >>"$lock_log" 2>&1; then
+  log "swaylock failed; trying again with a solid color. See $lock_log"
+  swaylock -f --color 0b0b10 "$@" >>"$lock_log" 2>&1
 fi
 SWAYLOCK_PID=$(pgrep -x swaylock | tail -n1)
 log "swaylock locked (PID=$SWAYLOCK_PID)"
@@ -588,7 +615,7 @@ log "swaylock locked (PID=$SWAYLOCK_PID)"
 # across suspend/resume. They run detached so lock.sh can return immediately —
 # the screen is already locked, so there is no race left to lose.
 (
-  exec </dev/null >>"$DIR/lock-daemon.log" 2>&1
+  exec </dev/null >>"$lock_log" 2>&1
 
   start_fingerprint_listener "$SWAYLOCK_PID"
 

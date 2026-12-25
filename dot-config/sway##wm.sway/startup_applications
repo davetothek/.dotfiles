@@ -1,8 +1,9 @@
 # Session daemons are managed by systemd user units (see systemd/user in the
 # dotfiles): waybar, kanshi, swayidle, gammastep, wluma, ghostty, mako, the
 # polkit agent, and the portals. Export the session environment first, then
-# pull up the target. Both lines are idempotent, so exec_always keeps
-# reloads safe.
+# pull up the target. One shell runs both commands in that order. The outer
+# quotes are necessary, because sway splits a command at an unquoted
+# semicolon. Both commands are idempotent, so exec_always keeps reloads safe.
 # PATH must be exported too: sway runs from /opt/sway/bin, and units like
 # swayidle call swaymsg — without the session PATH the user manager's default
 # PATH can't find it (lock.sh output detection and DPMS silently fail).
@@ -10,12 +11,10 @@
 # profile, and systemd discards PATH lines in environment.d(5), so this line
 # is the one place that puts $XDG_BIN_HOME and the mise shims into the
 # session. Sway runs exec through sh -c, so $HOME and $PATH expand here.
-exec_always dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway PATH=$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH
-exec_always systemctl --user start sway-session.target
+exec_always 'dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway PATH=$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH; systemctl --user start sway-session.target'
 
-# Desktop preferences (idempotent one-shots).
+# Desktop preferences (idempotent one-shot).
 exec gsettings set org.gnome.desktop.interface color-scheme prefer-dark
-exec xdg-settings set default-web-browser firefox.desktop
 
 # Workspace 10 dock: Teams, 1Password, and Cisco Secure Client. Startup only,
 # because the script rebuilds the layout and a reload must keep it as it is.

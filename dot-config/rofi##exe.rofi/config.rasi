@@ -52,7 +52,7 @@ terminal: "rofi-sensible-terminal";
 /*	normalize-match: false;*/
 /*	steal-focus: false;*/
 /*	application-fallback-icon: ;*/
-/*	pid: "/run/user/1710949000/rofi.pid";*/
+/*	pid: "/run/user/UID/rofi.pid";*/
 /*	display-window: ;*/
 /*	display-windowcd: ;*/
 /*	display-run: ;*/

@@ -24,7 +24,6 @@ url="${1:-}"
 # Resolved via PATH (no absolute paths): teams-for-linux lives in a system bin
 # dir, and this script lives in $XDG_BIN_HOME, both on the session PATH.
 TEAMS_BIN="teams-for-linux"
-TEAMS_ARGS=(--ozone-platform=x11)
 BROWSER_FALLBACK="firefox"
 
 # Teams hosts the app can navigate to (mirrors msTeamsProtocols v2).
@@ -38,7 +37,7 @@ open_in_app() {
     cd "$HOME"
     # teams-for-linux holds a single-instance lock: this either starts the app
     # or forwards the URL to the already-running window via second-instance.
-    exec "$TEAMS_BIN" "${TEAMS_ARGS[@]}" "$1"
+    exec "$TEAMS_BIN" "$1"
 }
 
 open_in_browser() {

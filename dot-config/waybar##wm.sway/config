@@ -70,7 +70,7 @@
   "custom/power": {
     "format": "",
     "tooltip-format": "Power menu",
-    "on-click": "$HOME/.config/waybar/power-menu.sh"
+    "on-click": "swaymsg exec '~/.config/waybar/power-menu.sh'"
   },
 
   // ── Workspaces & mode ─────────────────────────────────────────────────────
@@ -182,7 +182,7 @@
     "tooltip-format": "{controller_alias}\n{status}",
     "tooltip-format-connected": "{controller_alias}\n{status}\n\n{device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias} · {device_address}",
-    "on-click": "swaymsg exec '$term --class=termfloat -e bluetoothctl'"
+    "on-click": "swaymsg exec '$term --class=term.float -e bluetoothctl'"
   },
 
   // ── Network ───────────────────────────────────────────────────────────────
@@ -196,7 +196,7 @@
     "tooltip-format-ethernet": "{ifname} · {ipaddr}\n {bandwidthDownBits}    {bandwidthUpBits}",
     "tooltip-format-disconnected": "Disconnected",
     "max-length": 50,
-    "on-click": "swaymsg exec '$term --class=termfloat -e nmtui'"
+    "on-click": "swaymsg exec '$term --class=term.float -e nmtui'"
   },
 
   // ── Audio ─────────────────────────────────────────────────────────────────
@@ -302,7 +302,7 @@
     "format-critical": "{icon} {temperatureC}°",
     "format-icons": ["", "", "", "", ""],
     "tooltip-format": "CPU package: {temperatureC}°C",
-    "on-click": "swaymsg exec '$term --class=__btop -e btop'"
+    "on-click": "swaymsg exec '$term --class=term.btop -e btop'"
   },
 
   // ── Disk ──────────────────────────────────────────────────────────────────
@@ -312,7 +312,7 @@
     "format": " {percentage_used}%",
     "states": { "warning": 80, "critical": 95 },
     "tooltip-format": "{used} used of {total} on {path}  ({free} free)",
-    "on-click": "swaymsg exec '$term --class=__yazi -e yazi'"
+    "on-click": "swaymsg exec '$term --class=term.yazi -e yazi'"
   },
 
   // ── CPU ───────────────────────────────────────────────────────────────────
@@ -321,7 +321,7 @@
     "format": " {usage}%",
     "states": { "warning": 70, "critical": 90 },
     "tooltip": true,
-    "on-click": "swaymsg exec '$term --class=__btop -e btop'"
+    "on-click": "swaymsg exec '$term --class=term.btop -e btop'"
   },
 
   // ── Memory ────────────────────────────────────────────────────────────────
@@ -330,7 +330,7 @@
     "format": "󰍛 {percentage}%",
     "states": { "warning": 75, "critical": 90 },
     "tooltip-format": "{used:0.1f} GiB / {total:0.1f} GiB  ({percentage}%)\nswap: {swapUsed:0.1f} / {swapTotal:0.1f} GiB",
-    "on-click": "swaymsg exec '$term --class=__btop -e btop'"
+    "on-click": "swaymsg exec '$term --class=term.btop -e btop'"
   },
 
   // ── Battery ───────────────────────────────────────────────────────────────
@@ -345,7 +345,7 @@
     "format-alt": "{icon} {time}",
     "format-icons": ["", "", "", "", ""],
     "tooltip-format": "{capacity}%  ·  {timeTo}\n{power:0.1f} W",
-    "on-click": "swaymsg exec '$term --class=termfloat -e sudo powertop'"
+    "on-click": "swaymsg exec '$term --class=term.float -e sudo powertop'"
   },
 
   // ── Tray ──────────────────────────────────────────────────────────────────

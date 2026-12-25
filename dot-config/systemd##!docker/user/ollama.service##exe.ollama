@@ -1,0 +1,13 @@
+[Unit]
+Description=Ollama model server
+Documentation=https://github.com/ollama/ollama
+After=network-online.target
+
+[Service]
+# The mise shim resolves the current ollama install.
+ExecStart=%h/.local/share/mise/shims/ollama serve
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
